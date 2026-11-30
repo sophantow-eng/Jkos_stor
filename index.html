@@ -14944,5 +14944,347 @@ html body :is(.btn,.cta,button.btn-primary){transition:transform .08s ease,box-s
   }catch(e){}
 })();
 </script>
+<style id="jn-css">
+/* ===== โน๊ตงาน (ช่วยจำ) ===== */
+#jn-ov{position:fixed;inset:0;z-index:9000;display:none;background:var(--bg,#f7f3ea);color:var(--ink,#222);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#jn-ov.on{display:block}
+#jn-ov *{box-sizing:border-box}
+#jn-ov .jw{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 110px)}
+#jn-ov .jh{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#jn-ov .jh h1{flex:1;margin:0;font-size:24px;font-weight:800;line-height:1.2}
+#jn-ov .jh small{display:block;font-size:13px;font-weight:500;color:var(--ink-soft,#666)}
+#jn-ov .jx{flex:none;min-width:48px;min-height:48px;border-radius:14px;border:1.5px solid var(--border,#e4dccb);background:var(--surface,#fff);color:inherit;font:800 18px inherit;cursor:pointer}
+#jn-ov .jsrch{position:sticky;top:0;z-index:2;background:var(--bg,#f7f3ea);padding:6px 0 8px;margin:0 0 4px}
+#jn-ov .jsrch input{width:100%;min-height:54px;border-radius:16px;border:2px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);color:inherit;padding:0 16px 0 46px;font:600 17px inherit;font-family:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:16px center}
+#jn-ov .jsrch input:focus{outline:none;border-color:var(--brand-600,#9a4208);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-600,#9a4208) 25%,transparent)}
+#jn-ov .jseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:2px 0}
+#jn-ov .jseg::-webkit-scrollbar{display:none}
+#jn-ov .jseg button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border,#e4dccb);background:var(--surface,#fff);color:inherit;font:700 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#jn-ov .jseg button.on{background:var(--c,var(--brand-600,#9a4208));border-color:var(--c,var(--brand-600,#9a4208));color:#fff}
+#jn-ov .jseg button b{margin-left:4px;opacity:.8}
+#jn-ov .jgh{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:14px;font-weight:800;color:var(--ink-soft,#555)}
+#jn-ov .jgh span{flex:1;height:1px;background:var(--border,#e4dccb)}
+#jn-ov .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800;color:#fff;background:var(--c,#64748b)}
+#jn-ov .jc{display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--border,#e4dccb);background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#jn-ov .jc:active{transform:scale(.99)}
+#jn-ov .jc b{display:block;font-size:18px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#jn-ov .jc .rl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#jn-ov .jc .rl em{font-style:normal;font-size:14px;font-weight:700;padding:4px 10px;border-radius:10px;background:var(--surface-muted,#f3eee3)}
+#jn-ov .jc .bd{display:block;margin-top:6px;font-size:13.5px;color:var(--ink-soft,#666);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jn-ov mark{background:#ffe08a;color:#222;border-radius:3px;padding:0 1px}
+#jn-ov .jempty{text-align:center;padding:36px 12px;color:var(--ink-soft,#666);line-height:1.7}
+#jn-ov .jempty b{display:block;font-size:17px;color:var(--ink,#222)}
+#jn-ov .jnote{margin:6px 0 10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:color-mix(in srgb,#f59e0b 14%,var(--surface,#fff));border:1px solid color-mix(in srgb,#f59e0b 40%,transparent)}
+#jn-ov .jnote button{border:0;background:none;color:var(--brand-600,#9a4208);font:800 13.5px inherit;text-decoration:underline;cursor:pointer;padding:0}
+#jn-ov .jfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:3;min-height:56px;padding:0 26px;border:0;border-radius:999px;background:var(--brand-600,#9a4208);color:#fff;font:800 17px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+/* รายละเอียด */
+#jn-ov .jd-t{font-size:26px;font-weight:800;line-height:1.25;margin:4px 0 8px;overflow-wrap:anywhere}
+#jn-ov .jd-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+#jn-ov .jbox{border-radius:18px;border:1.5px solid var(--border,#e4dccb);background:var(--surface,#fff);padding:14px 16px;margin:0 0 12px}
+#jn-ov .jbox h3{margin:0 0 10px;font-size:14px;font-weight:800;color:var(--ink-soft,#666)}
+#jn-ov .jr{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 8px;border-radius:14px;background:var(--surface-muted,#f3eee3);margin:0 0 8px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#jn-ov .jr i{font-style:normal;font-size:18px;color:var(--ink-soft,#888)}
+#jn-ov .jr small{font-size:15px;font-weight:700;color:var(--ink-soft,#666);margin-left:3px}
+#jn-ov .jcalc{border:2px solid var(--brand-600,#9a4208);background:color-mix(in srgb,var(--brand-600,#9a4208) 6%,var(--surface,#fff))}
+#jn-ov .jcalc .row{display:flex;gap:8px;align-items:stretch}
+#jn-ov .jcalc input{flex:1;min-width:0;min-height:56px;border-radius:14px;border:2px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);color:inherit;padding:0 14px;font:800 24px inherit;font-family:inherit;font-variant-numeric:tabular-nums}
+#jn-ov .jcalc .us{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 0}
+#jn-ov .jcalc .us button{min-height:44px;min-width:60px;padding:0 12px;border-radius:12px;border:1.5px solid var(--border,#e4dccb);background:var(--surface,#fff);color:inherit;font:800 15px inherit;font-family:inherit;cursor:pointer}
+#jn-ov .jcalc .us button.on{background:var(--brand-600,#9a4208);border-color:var(--brand-600,#9a4208);color:#fff}
+#jn-ov .jres{margin-top:12px}
+#jn-ov .jres div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 4px;border-top:1px dashed var(--border,#e4dccb)}
+#jn-ov .jres span{font-size:15px;color:var(--ink-soft,#666)}
+#jn-ov .jres b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--brand-600,#9a4208)}
+#jn-ov .jres b small{font-size:17px;margin-left:4px}
+#jn-ov .jbody{white-space:pre-wrap;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+#jn-ov .jmeta{font-size:12.5px;color:var(--ink-soft,#777);margin:4px 2px 14px}
+#jn-ov .jbtns{display:flex;gap:8px;flex-wrap:wrap}
+#jn-ov .jbtn{flex:1 1 140px;min-height:50px;border-radius:14px;border:1.5px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);color:inherit;font:800 15px inherit;font-family:inherit;cursor:pointer}
+#jn-ov .jbtn.p{background:var(--brand-600,#9a4208);border-color:var(--brand-600,#9a4208);color:#fff}
+#jn-ov .jbtn.bad{color:#c0392b;border-color:color-mix(in srgb,#c0392b 40%,transparent)}
+#jn-ov .jbtn:disabled{opacity:.5}
+/* ฟอร์ม */
+#jn-ov label.jl{display:block;margin:14px 2px 6px;font-size:14px;font-weight:800}
+#jn-ov label.jl small{font-weight:500;color:var(--ink-soft,#777)}
+#jn-ov .jin,#jn-ov textarea.jin{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);color:inherit;padding:10px 14px;font:600 17px inherit;font-family:inherit}
+#jn-ov textarea.jin{min-height:120px;line-height:1.6;resize:vertical}
+#jn-ov .jrow{display:grid;grid-template-columns:1fr 84px auto 1fr 84px 44px;gap:6px;align-items:center;margin:0 0 8px}
+#jn-ov .jrow input{min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);color:inherit;padding:0 10px;font:700 16px inherit;font-family:inherit}
+#jn-ov .jrow i{font-style:normal;font-weight:900;font-size:18px;text-align:center}
+#jn-ov .jrow button{min-height:44px;border-radius:12px;border:0;background:transparent;color:#c0392b;font:800 18px inherit;cursor:pointer}
+@media (max-width:440px){#jn-ov .jrow{grid-template-columns:1fr 70px 16px 1fr 70px 36px;gap:4px}#jn-ov .jrow input{padding:0 6px;font-size:15px}}
+#jn-ov .jadd{width:100%;min-height:46px;border-radius:12px;border:1.5px dashed var(--border-strong,#d9d0b8);background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;cursor:pointer}
+#jn-ov .jerr{color:#c0392b;font-weight:700;margin:8px 2px}
+.jn-nav{width:100%}
+</style>
+<div id="jn-ov" role="dialog" aria-modal="true" aria-label="โน๊ตงาน"></div>
+<datalist id="jn-units"><option value="g"><option value="kg"><option value="pcs"><option value="ml"><option value="ลัง"><option value="ถาด"><option value="กล่อง"><option value="ถุง"></datalist>
+<script id="jn-js">
+(function () {
+  'use strict';
+  var ov = document.getElementById('jn-ov'); if (!ov) return;
+  var SEC = { pack: ['แพ็ค', '📦', '#0284c7'], refill: ['เติม', '🔄', '#9333ea'] };
+  var CO = { jkos: ['JKOS', '#131640'], karmart: ['Karmart', '#eb1576'] };
+  var CK = 'jkos_notes_v1';
+  var S = { notes: [], q: '', sec: 'all', co: 'all', view: 'list', id: null, calcU: '', calcV: '', remote: null, busy: false, err: '', edit: null };
+  function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function p(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { var v = Math.round(Number(n) * 100) / 100; return isFinite(v) ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'; }
+  function loadCache() { try { var a = JSON.parse(g(CK) || '[]'); S.notes = Array.isArray(a) ? a : []; } catch (e) { S.notes = []; } }
+  function saveCache() { p(CK, JSON.stringify(S.notes)); }
+  function br() { var b = window.__sbBridge; return b && b.session && b.session() ? b : null; }
+  function me() { var b = br(); return b ? String(b.session().user.email || '').toLowerCase() : ''; }
+  function isAdm() { var b = br(); try { return !!(b && b.isAdmin()); } catch (e) { return false; } }
+  function nm(e) { var b = window.__sbBridge; try { return b && b.nm ? b.nm(e) : e; } catch (x) { return e; } }
+  function clean(n) { return { id: n.id, section: n.section, company: n.company || '', title: n.title, rules: Array.isArray(n.rules) ? n.rules : [], body: n.body || '', created_by: n.created_by || '', updated_by: n.updated_by || '', updated_at: n.updated_at || '', _local: !!n._local }; }
+
+  // ---------- ข้อมูล: Supabase (ถ้ามีตาราง work_notes) ไม่งั้นเก็บในเครื่อง ----------
+  async function pull() {
+    var b = br(); if (!b) { S.remote = null; return; }
+    S.busy = true; paint();
+    try {
+      var r = await b.sb().from('work_notes').select('*').order('title');
+      if (r.error) { S.remote = /work_notes|relation|schema cache|42P01|PGRST205/i.test(r.error.message + ' ' + (r.error.code || '')) ? false : S.remote; if (S.remote !== false) S.err = r.error.message; }
+      else {
+        S.remote = true; S.err = '';
+        var loc = S.notes.filter(function (n) { return n._local; });
+        S.notes = (r.data || []).map(clean).concat(loc);
+        saveCache();
+        if (loc.length) await pushLocal(loc);
+      }
+    } catch (e) { S.err = String(e && e.message || e); }
+    S.busy = false; paint();
+  }
+  async function pushLocal(loc) {
+    var b = br(); if (!b || S.remote !== true) return;
+    for (var i = 0; i < loc.length; i++) {
+      var n = loc[i];
+      var r = await b.sb().from('work_notes').insert({ section: n.section, company: n.company, title: n.title, rules: n.rules, body: n.body, created_by: me() }).select().single();
+      if (!r.error && r.data) { var k = S.notes.indexOf(n); if (k >= 0) S.notes[k] = clean(r.data); }
+    }
+    saveCache();
+  }
+  async function save(n) {
+    var b = br();
+    if (b && S.remote === true) {
+      var row = { section: n.section, company: n.company, title: n.title, rules: n.rules, body: n.body };
+      var r = n.id && !n._local ? await b.sb().from('work_notes').update(row).eq('id', n.id).select().single()
+        : await b.sb().from('work_notes').insert(Object.assign({ created_by: me() }, row)).select().single();
+      if (r.error) throw new Error(r.error.message);
+      var x = clean(r.data), i = S.notes.findIndex(function (o) { return o.id === n.id; });
+      if (i >= 0) S.notes[i] = x; else S.notes.push(x);
+      saveCache(); return x;
+    }
+    var y = clean(Object.assign({}, n, { _local: true, id: n.id || ('L' + Date.now().toString(36)), updated_at: new Date().toISOString(), updated_by: me() || 'เครื่องนี้', created_by: n.created_by || me() }));
+    var j = S.notes.findIndex(function (o) { return o.id === y.id; });
+    if (j >= 0) S.notes[j] = y; else S.notes.push(y);
+    saveCache(); return y;
+  }
+  async function del(n) {
+    var b = br();
+    if (!n._local && b && S.remote === true) { var r = await b.sb().from('work_notes').delete().eq('id', n.id); if (r.error) throw new Error(r.error.message); }
+    S.notes = S.notes.filter(function (o) { return o.id !== n.id; }); saveCache();
+  }
+  function canEdit() { return !br() || S.remote !== true ? true : true; }
+  function canDel(n) { return n._local || isAdm() || (n.created_by && n.created_by === me()); }
+
+  // ---------- คำนวณ ----------
+  function units(n) { var u = []; (n.rules || []).forEach(function (r) { [r.au, r.bu].forEach(function (x) { if (x && u.indexOf(x) < 0) u.push(x); }); }); return u; }
+  function conv(n, v, u) {
+    var out = [], seen = {};
+    (n.rules || []).forEach(function (r) {
+      var a = Number(r.a), b = Number(r.b); if (!(a > 0 && b > 0)) return;
+      if (r.bu === u && !seen[r.au]) { seen[r.au] = 1; out.push([v * a / b, r.au]); }
+      else if (r.au === u && !seen[r.bu]) { seen[r.bu] = 1; out.push([v * b / a, r.bu]); }
+    });
+    return out;
+  }
+
+  // ---------- ค้นหา / กรอง ----------
+  function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+  function hit(n) {
+    if (S.sec !== 'all' && n.section !== S.sec) return false;
+    if (S.co !== 'all' && (n.company || 'none') !== S.co) return false;
+    if (!S.q) return true;
+    var hay = norm(n.title + ' ' + n.body + ' ' + (n.rules || []).map(function (r) { return r.a + r.au + r.b + r.bu; }).join(' '));
+    return S.q.split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(norm(w)) >= 0; });
+  }
+  function hl(s) {
+    var t = esc(s); if (!S.q) return t;
+    S.q.split(/\s+/).filter(function (w) { return w.length > 0; }).forEach(function (w) {
+      var re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'); t = t.replace(re, '<mark>$1</mark>');
+    });
+    return t;
+  }
+  function tagH(n) { var s = SEC[n.section], c = CO[n.company]; return (s ? '<span class="tag" style="--c:' + s[2] + '">' + s[1] + ' ' + s[0] + '</span>' : '') + (c ? '<span class="tag" style="--c:' + c[1] + '">' + c[0] + '</span>' : '<span class="tag">ทุกบริษัท</span>'); }
+  function ruleTxt(r) { return num(r.a) + ' ' + esc(r.au) + ' = ' + num(r.b) + ' ' + esc(r.bu); }
+
+  // ---------- หน้าจอ ----------
+  function hdr(title, sub, back) { return '<div class="jh">' + (back ? '<button class="jx" data-j="back" aria-label="กลับ">‹</button>' : '') + '<h1>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</h1><button class="jx" data-j="close" aria-label="ปิด">✕</button></div>'; }
+  function stateNote() {
+    if (!br()) return '<div class="jnote">📱 ยังไม่ได้เข้าสู่ระบบ — โน๊ตที่เพิ่มจะเก็บไว้ในเครื่องนี้ก่อน <button data-j="login">เข้าสู่ระบบ</button> เพื่อแชร์ให้ทั้งทีม</div>';
+    if (S.remote === false) return '<div class="jnote">⏳ ระบบแชร์โน๊ตกับทีมยังไม่เปิด (แอดมินต้องสร้างตาราง work_notes) — ตอนนี้โน๊ตเก็บไว้ในเครื่องนี้ และจะส่งขึ้นให้ทีมอัตโนมัติเมื่อเปิดแล้ว</div>';
+    if (S.err) return '<div class="jnote">⚠️ โหลดโน๊ตจากระบบไม่ได้: ' + esc(S.err) + ' — แสดงข้อมูลล่าสุดในเครื่อง</div>';
+    return '';
+  }
+  function listH() {
+    var all = S.notes.slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'th'); });
+    var cntS = function (k) { return all.filter(function (n) { return k === 'all' || n.section === k; }).length; };
+    var vis = all.filter(hit);
+    var h = hdr('📒 โน๊ตงาน', 'ช่วยจำสูตร/อัตราส่วน ให้คนทำงานต่อทำได้ง่าย') +
+      '<div class="jsrch"><input id="jn-q" type="search" placeholder="พิมพ์ชื่องาน เช่น lipcheek, จุก" value="' + esc(S.q) + '" autocomplete="off" enterkeyhint="search" aria-label="ค้นหาโน๊ต"></div>' +
+      '<div class="jseg" role="group" aria-label="ส่วนงาน">' + [['all', '📋 ทุกส่วน', '#475569']].concat(Object.keys(SEC).map(function (k) { return [k, SEC[k][1] + ' ' + SEC[k][0], SEC[k][2]]; })).map(function (x) { return '<button data-sec="' + x[0] + '" style="--c:' + x[2] + '" class="' + (S.sec === x[0] ? 'on' : '') + '" aria-pressed="' + (S.sec === x[0]) + '">' + x[1] + '<b>' + cntS(x[0]) + '</b></button>'; }).join('') + '</div>' +
+      '<div class="jseg" role="group" aria-label="บริษัท">' + [['all', '🏢 ทุกบริษัท', '#475569']].concat(Object.keys(CO).map(function (k) { return [k, CO[k][0], CO[k][1]]; })).map(function (x) { return '<button data-co="' + x[0] + '" style="--c:' + x[2] + '" class="' + (S.co === x[0] ? 'on' : '') + '" aria-pressed="' + (S.co === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      stateNote() + (S.busy && !all.length ? '<div class="jempty">กำลังโหลดโน๊ต…</div>' : '');
+    if (!vis.length && !S.busy) h += '<div class="jempty">' + (all.length ? '<b>ไม่พบโน๊ตที่ตรงกัน</b>ลองพิมพ์คำสั้นลง หรือกด "ทุกส่วน / ทุกบริษัท"' : '<b>ยังไม่มีโน๊ต</b>กด "➕ เพิ่มโน๊ต" แล้วจดสิ่งที่ต้องจำ เช่น<br>จุก lipcheek 40 g = 100 pcs') + '</div>';
+    var groups = {}, order = [];
+    vis.forEach(function (n) { var k = n.section + '|' + (n.company || ''); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(n); });
+    var so = { pack: 0, refill: 1 }, co = { jkos: 0, karmart: 1, '': 2 };
+    order.sort(function (a, b) { var x = a.split('|'), y = b.split('|'); return (so[x[0]] - so[y[0]]) || (co[x[1]] - co[y[1]]); });
+    order.forEach(function (k) {
+      var x = k.split('|'), s = SEC[x[0]], c = CO[x[1]];
+      h += '<div class="jgh">' + (s ? s[1] + ' ' + s[0] : '') + ' · ' + (c ? c[0] : 'ทุกบริษัท') + ' <span></span>' + groups[k].length + '</div>';
+      h += groups[k].map(function (n) {
+        return '<button class="jc" data-open="' + esc(n.id) + '"><b>' + hl(n.title) + (n._local ? ' <small style="font-size:12px;color:#b45309">· ในเครื่องนี้</small>' : '') + '</b>' +
+          ((n.rules || []).length ? '<span class="rl">' + n.rules.slice(0, 3).map(function (r) { return '<em>' + ruleTxt(r) + '</em>'; }).join('') + '</span>' : '') +
+          (n.body ? '<span class="bd">' + hl(n.body.split('\n')[0]) + '</span>' : '') + '</button>';
+      }).join('');
+    });
+    return '<div class="jw">' + h + '</div><button class="jfab" data-j="new">➕ เพิ่มโน๊ต</button>';
+  }
+  function detailH() {
+    var n = S.notes.find(function (o) { return o.id === S.id; }); if (!n) { S.view = 'list'; return listH(); }
+    var us = units(n); if (us.indexOf(S.calcU) < 0) S.calcU = us.indexOf('pcs') >= 0 ? 'pcs' : (us[us.length - 1] || '');
+    var h = hdr('', '', true).replace('<h1></h1>', '<h1 style="font-size:16px;color:var(--ink-soft,#777)">โน๊ตงาน</h1>') +
+      '<div class="jd-t">' + esc(n.title) + '</div><div class="jd-tags">' + tagH(n) + '</div>';
+    if ((n.rules || []).length) {
+      h += '<div class="jbox"><h3>📏 อัตราส่วน</h3>' + n.rules.map(function (r) { return '<div class="jr">' + num(r.a) + '<small>' + esc(r.au) + '</small><i>=</i>' + num(r.b) + '<small>' + esc(r.bu) + '</small></div>'; }).join('') + '</div>';
+      h += '<div class="jbox jcalc"><h3>🧮 ยอดนี้ต้องตักเท่าไหร่?</h3><div class="row"><input id="jn-cv" type="number" inputmode="decimal" min="0" step="any" placeholder="ใส่ยอด" value="' + esc(S.calcV) + '" aria-label="ยอด"></div>' +
+        '<div class="us" role="group" aria-label="หน่วยของยอด">' + us.map(function (u) { return '<button data-u="' + esc(u) + '" class="' + (u === S.calcU ? 'on' : '') + '" aria-pressed="' + (u === S.calcU) + '">' + esc(u) + '</button>'; }).join('') + '</div><div class="jres" id="jn-res">' + resH(n) + '</div></div>';
+    }
+    if (n.body) h += '<div class="jbox"><h3>📝 รายละเอียด</h3><div class="jbody">' + esc(n.body) + '</div></div>';
+    h += '<div class="jmeta">' + (n._local ? '💾 เก็บในเครื่องนี้ (ยังไม่แชร์ให้ทีม)' : 'แก้ไขล่าสุดโดย ' + esc(nm(n.updated_by) || '-') + (n.updated_at ? ' · ' + new Date(n.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '')) + '</div>';
+    h += '<div class="jbtns"><button class="jbtn p" data-j="edit">✏️ แก้ไข</button>' + (canDel(n) ? '<button class="jbtn bad" data-j="del">🗑 ลบ</button>' : '') + '</div>';
+    return '<div class="jw">' + h + '</div>';
+  }
+  function resH(n) {
+    var v = parseFloat(S.calcV); if (!(v > 0)) return '<div><span>ใส่ยอดด้านบน แล้วระบบคิดให้ทันที</span></div>';
+    var r = conv(n, v, S.calcU); if (!r.length) return '<div><span>ไม่มีอัตราส่วนสำหรับหน่วยนี้</span></div>';
+    return r.map(function (x) { return '<div><span>' + num(v) + ' ' + esc(S.calcU) + ' →</span><b>' + num(x[0]) + '<small>' + esc(x[1]) + '</small></b></div>'; }).join('');
+  }
+  function formH() {
+    var e = S.edit;
+    var segS = Object.keys(SEC).map(function (k) { return '<button type="button" data-fs="' + k + '" style="--c:' + SEC[k][2] + '" class="' + (e.section === k ? 'on' : '') + '" aria-pressed="' + (e.section === k) + '">' + SEC[k][1] + ' ' + SEC[k][0] + '</button>'; }).join('');
+    var segC = [['', 'ทุกบริษัท', '#475569']].concat(Object.keys(CO).map(function (k) { return [k, CO[k][0], CO[k][1]]; })).map(function (x) { return '<button type="button" data-fc="' + x[0] + '" style="--c:' + x[2] + '" class="' + (e.company === x[0] ? 'on' : '') + '" aria-pressed="' + (e.company === x[0]) + '">' + x[1] + '</button>'; }).join('');
+    var rows = e.rules.map(function (r, i) {
+      return '<div class="jrow" data-ri="' + i + '"><input type="number" inputmode="decimal" step="any" min="0" placeholder="40" data-rf="a" value="' + esc(r.a) + '" aria-label="จำนวน"><input list="jn-units" placeholder="g" data-rf="au" value="' + esc(r.au) + '" aria-label="หน่วย"><i>=</i><input type="number" inputmode="decimal" step="any" min="0" placeholder="100" data-rf="b" value="' + esc(r.b) + '" aria-label="จำนวน"><input list="jn-units" placeholder="pcs" data-rf="bu" value="' + esc(r.bu) + '" aria-label="หน่วย"><button type="button" data-rdel="' + i + '" aria-label="ลบบรรทัด">✕</button></div>';
+    }).join('');
+    return '<div class="jw">' + hdr(e.id ? '✏️ แก้ไขโน๊ต' : '➕ เพิ่มโน๊ต', '', true) +
+      '<label class="jl">ส่วนงาน</label><div class="jseg">' + segS + '</div>' +
+      '<label class="jl">บริษัท</label><div class="jseg">' + segC + '</div>' +
+      '<label class="jl" for="jn-ft">ชื่องาน / ชื่อของ</label><input class="jin" id="jn-ft" maxlength="120" placeholder="เช่น จุก Lip cheek" value="' + esc(e.title) + '">' +
+      '<label class="jl">อัตราส่วน <small>— เช่น 40 g = 100 pcs (ใส่ได้หลายบรรทัด)</small></label>' + rows + '<button type="button" class="jadd" data-j="radd">➕ เพิ่มบรรทัดอัตราส่วน</button>' +
+      '<label class="jl" for="jn-fb">รายละเอียด / วิธีทำ <small>— ไม่บังคับ</small></label><textarea class="jin" id="jn-fb" maxlength="4000" placeholder="เช่น ใช้ถาดสีฟ้า ตักทีละ 40 g ห้ามเกิน…">' + esc(e.body) + '</textarea>' +
+      '<div class="jerr" id="jn-err">' + esc(S.err || '') + '</div>' +
+      '<div class="jbtns"><button class="jbtn" data-j="back">ยกเลิก</button><button class="jbtn p" data-j="save">💾 บันทึกโน๊ต</button></div></div>';
+  }
+  function paint() {
+    if (!ov.classList.contains('on')) return;
+    var y = ov.scrollTop, f = document.activeElement, fid = f && ov.contains(f) ? f.id : '', ss = fid && f.selectionStart;
+    ov.innerHTML = S.view === 'detail' ? detailH() : S.view === 'form' ? formH() : listH();
+    ov.scrollTop = y;
+    if (fid) { var el = document.getElementById(fid); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e) {} } }
+  }
+  function readForm() {
+    var e = S.edit; if (!e) return;
+    var t = document.getElementById('jn-ft'), b = document.getElementById('jn-fb');
+    if (t) e.title = t.value; if (b) e.body = b.value;
+    ov.querySelectorAll('.jrow').forEach(function (row) { var i = +row.dataset.ri, r = e.rules[i]; if (!r) return; row.querySelectorAll('[data-rf]').forEach(function (inp) { r[inp.dataset.rf] = inp.value; }); });
+  }
+  function defSec() { var v = g('jkos_calc_sec') || g('jkos_my_section'); return SEC[v] ? v : 'pack'; }
+
+  // ---------- เหตุการณ์ ----------
+  ov.addEventListener('click', async function (ev) {
+    var t = ev.target.closest('[data-j],[data-open],[data-sec],[data-co],[data-u],[data-fs],[data-fc],[data-rdel]'); if (!t) return;
+    var d = t.dataset;
+    if (d.sec) { S.sec = d.sec; p('jkos_notes_sec', S.sec); paint(); return; }
+    if (d.co) { S.co = d.co; paint(); return; }
+    if (d.open) { S.id = d.open; S.view = 'detail'; S.calcV = ''; ov.scrollTop = 0; paint(); var cv = document.getElementById('jn-cv'); if (cv && window.innerWidth > 900) cv.focus(); return; }
+    if (d.u) { S.calcU = d.u; paint(); return; }
+    if (d.fs) { readForm(); S.edit.section = d.fs; paint(); return; }
+    if (d.fc != null && t.hasAttribute('data-fc')) { readForm(); S.edit.company = d.fc; paint(); return; }
+    if (d.rdel) { readForm(); S.edit.rules.splice(+d.rdel, 1); paint(); return; }
+    var a = d.j;
+    if (a === 'close') { close(); return; }
+    if (a === 'login') { close(); var f = document.getElementById('sb-fab') || document.getElementById('sb-more'); if (f) f.click(); return; }
+    if (a === 'back') { S.err = ''; if (S.view === 'form' && S.edit && S.edit.id) S.view = 'detail'; else S.view = 'list'; S.edit = null; ov.scrollTop = 0; paint(); return; }
+    if (a === 'new') { S.err = ''; S.edit = { id: null, section: S.sec !== 'all' ? S.sec : defSec(), company: S.co !== 'all' && S.co !== 'none' ? S.co : '', title: S.q || '', rules: [{ a: '', au: 'g', b: '', bu: 'pcs' }], body: '' }; S.view = 'form'; ov.scrollTop = 0; paint(); var ft = document.getElementById('jn-ft'); if (ft) ft.focus(); return; }
+    if (a === 'edit') { var n = S.notes.find(function (o) { return o.id === S.id; }); if (!n) return; S.err = ''; S.edit = JSON.parse(JSON.stringify(n)); if (!S.edit.rules.length) S.edit.rules.push({ a: '', au: 'g', b: '', bu: 'pcs' }); S.view = 'form'; ov.scrollTop = 0; paint(); return; }
+    if (a === 'radd') { readForm(); var last = S.edit.rules[S.edit.rules.length - 1] || {}; S.edit.rules.push({ a: '', au: last.au || 'g', b: '', bu: last.bu || 'pcs' }); paint(); var rs = ov.querySelectorAll('.jrow [data-rf="a"]'); if (rs.length) rs[rs.length - 1].focus(); return; }
+    if (a === 'del') {
+      var m = S.notes.find(function (o) { return o.id === S.id; }); if (!m) return;
+      if (!confirm('ลบโน๊ต "' + m.title + '" ?')) return;
+      try { await del(m); S.view = 'list'; S.id = null; paint(); } catch (e) { alert('ลบไม่สำเร็จ: ' + e.message); }
+      return;
+    }
+    if (a === 'save') {
+      readForm(); var e = S.edit, title = String(e.title || '').trim();
+      var rules = e.rules.map(function (r) { return { a: Number(r.a), au: String(r.au || '').trim(), b: Number(r.b), bu: String(r.bu || '').trim() }; })
+        .filter(function (r) { return r.a > 0 && r.b > 0 && r.au && r.bu; });
+      var half = e.rules.some(function (r) { var any = r.a !== '' || r.b !== ''; var ok = Number(r.a) > 0 && Number(r.b) > 0 && String(r.au || '').trim() && String(r.bu || '').trim(); return any && !ok; });
+      if (!title) { S.err = 'กรุณาใส่ชื่องาน'; paint(); var ft2 = document.getElementById('jn-ft'); if (ft2) ft2.focus(); return; }
+      if (half) { S.err = 'มีบรรทัดอัตราส่วนที่ใส่ไม่ครบ — ใส่ตัวเลขทั้ง 2 ฝั่ง (มากกว่า 0) และหน่วย หรือกด ✕ ลบบรรทัดนั้น'; paint(); return; }
+      if (!rules.length && !String(e.body || '').trim()) { S.err = 'ใส่อัตราส่วนอย่างน้อย 1 บรรทัด หรือเขียนรายละเอียด'; paint(); return; }
+      t.disabled = true; t.textContent = 'กำลังบันทึก…';
+      try { var x = await save({ id: e.id, _local: e._local, created_by: e.created_by, section: e.section, company: e.company, title: title, rules: rules, body: String(e.body || '').trim() }); S.edit = null; S.err = ''; S.id = x.id; S.view = 'detail'; S.calcV = ''; ov.scrollTop = 0; paint(); }
+      catch (er) { S.err = 'บันทึกไม่สำเร็จ: ' + er.message; paint(); }
+      return;
+    }
+  });
+  ov.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'jn-q') { S.q = t.value; paint(); return; }
+    if (t.id === 'jn-cv') { S.calcV = t.value; var n = S.notes.find(function (o) { return o.id === S.id; }); var r = document.getElementById('jn-res'); if (n && r) r.innerHTML = resH(n); }
+  });
+  ov.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { if (S.view === 'list') close(); else ov.querySelector('[data-j="back"]').click(); } });
+
+  function open(q) {
+    loadCache(); S.view = 'list'; S.err = ''; S.edit = null;
+    var sv = g('jkos_notes_sec'); S.sec = sv && (sv === 'all' || SEC[sv]) ? sv : 'all';
+    if (typeof q === 'string') S.q = q;
+    ov.classList.add('on'); document.documentElement.classList.add('jn-open'); ov.scrollTop = 0; paint();
+    pull();
+  }
+  function close() { ov.classList.remove('on'); document.documentElement.classList.remove('jn-open'); }
+  window.openNotes = open;
+
+  // ---------- ทางเข้า: เมนูซ้าย / เมนูมือถือ / หน้าแรก ----------
+  var IC = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6 3h10l3 3v15H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h7M9 13h7M9 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  function mount() {
+    try {
+      var nav = document.querySelector('.nav-btn[data-page="settings"]');
+      if (nav && !document.querySelector('.jn-nav')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'nav-btn jn-nav'; b.innerHTML = IC + ' โน๊ตงาน (ช่วยจำ)'; b.addEventListener('click', function () { open(); }); nav.parentNode.insertBefore(b, nav); }
+      var grid = document.querySelector('.mobile-more-grid');
+      if (grid && !grid.querySelector('.jn-more')) {
+        var m = document.createElement('button'); m.type = 'button'; m.className = 'mobile-more-item jn-more';
+        m.innerHTML = '<span class="mobile-more-icon">' + IC.replace(/17/g, '21') + '</span><span>โน๊ตงาน (ช่วยจำ)</span>';
+        m.addEventListener('click', function () { var c = document.getElementById('mobile-more-close'); if (c) c.click(); open(); });
+        var tools = Array.prototype.find.call(grid.querySelectorAll('.mobile-more-group'), function (h) { return /เครื่องมือ/.test(h.textContent); });
+        if (tools && tools.nextSibling) grid.insertBefore(m, tools.nextSibling); else grid.insertBefore(m, grid.firstChild);
+      }
+      var qa = document.querySelector('#page-dashboard .ux-qa-grid');
+      if (qa && !qa.querySelector('.jn-qa')) {
+        var q = document.createElement('button'); q.type = 'button'; q.className = 'ux-qa jn-qa';
+        q.innerHTML = '<span class="ux-qa-ic">' + IC.replace(/17/g, '22') + '</span><span class="ux-qa-t"><b>โน๊ตงาน (ช่วยจำ)</b><small>ยอดนี้ต้องตักเท่าไหร่ · สูตร/วิธีทำแยกส่วน-บริษัท</small></span>';
+        q.addEventListener('click', function (e) { e.stopPropagation(); open(); });
+        qa.appendChild(q);
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 0); }); else setTimeout(mount, 0);
+  setTimeout(mount, 1500);
+})();
+</script>
 </body>
 </html>
