@@ -4361,6 +4361,8 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
       rmrBoxes: [{ boxId: uid('rmrbox'), pcs: '' }], rmrTrayCapacity: '',
       oldBalance: '',
     }, initial || {}));
+    { const nr = itemRows[itemRows.length - 1], pq = window.__preBill && Number(window.__preBill.qty);
+      if (pq > 0 && itemRows.length > 1 && !(initial && initial.totalPcs) && String(nr.totalPcs).trim() === '') { nr.totalPcs = String(pq); nr._af = Object.assign(nr._af || {}, { totalPcs: 1 }); } }
     autoLinkRowsToJobCode();
     renderItemRows();
   }
@@ -4562,8 +4564,59 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     else if (b.dataset.a1 === 'clear') { row.a1Code = ''; row.a1Name = ''; row.a1Bal = null; renderItemRows(); updateSummaryLine(); }
   });
 
+  // ===== ความจำบรรจุลัง/ถาด: เรียนจากบิลเก่าที่ "ชื่องานเดียวกัน (ไม่สนเบอร์)" + "ชื่อรายการเดียวกัน" แยกส่วนเติม/แพ็ค =====
+  const CAP_KEY = 'jkos_cap_mem_v1';
+  let capMem = (function () { try { return JSON.parse(localStorage.getItem(CAP_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+  let capPulledAt = 0, capPulling = false;
+  function jobBase(n) {
+    return String(n || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/#\s*\d+/g, ' ').replace(/\bno\.?\s*\d+/g, ' ')
+      .replace(/[-_/,.]+/g, ' ').replace(/\s\d+\s*$/, ' ').replace(/\s+/g, ' ').trim();
+  }
+  const capLbl = (l) => String(l || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const capKey = (sec, job, lbl) => sec + '|' + jobBase(job) + '|' + capLbl(lbl);
+  function capPut(sec, job, it, t) {
+    if (sec !== 'pack' && sec !== 'refill') return;
+    const box = Number(it.boxCapacity) || 0, tray = Number(it.trayCapacity) || Number(it.rmrTrayCapacity) || 0;
+    if (!jobBase(job) || !capLbl(it.label) || !(box > 0 || tray > 0)) return;
+    const k = capKey(sec, job, it.label), o = capMem[k];
+    if (o && o.t > t) return;
+    capMem[k] = { box: box || (o && o.box) || 0, tray: tray || (o && o.tray) || 0, trayOn: (Number(it.trayCapacity) > 0) || (!!o && o.trayOn && !(Number(it.trayCapacity) > 0) && !(Number(it.rmrTrayCapacity) > 0)), t: t };
+  }
+  function capSave() { try { localStorage.setItem(CAP_KEY, JSON.stringify(capMem)); } catch (e) {} }
+  function capLearn(sh) {
+    const sec = cpSec(), t = Date.now();
+    (sh.items || []).forEach((it) => capPut(sec, sh.jobName, it, t)); capSave();
+  }
+  async function capPull() {
+    const b = window.__sbBridge; if (capPulling || Date.now() - capPulledAt < 300000 || !b || !b.session || !b.session()) return;
+    capPulling = true; capPulledAt = Date.now();
+    try {
+      const r = await b.sb().from('bill_status').select('section,job_name,detail,updated_at').eq('has_detail', true).order('updated_at', { ascending: false }).limit(800);
+      if (!r.error && r.data) {
+        r.data.forEach((x) => { const t = Date.parse(x.updated_at) || 0; ((x.detail && x.detail.items) || []).forEach((it) => capPut(x.section, x.job_name, it, t)); });
+        capSave(); if (document.documentElement.dataset.currentPage === 'entry') { renderItemRows(); updateSummaryLine(); }
+      }
+    } catch (e) {} finally { capPulling = false; }
+  }
+  // เติมเฉพาะช่องที่ว่าง หรือช่องที่ระบบเติมเองไว้ (ยังไม่ได้แก้) — ไม่ทับค่าที่ผู้ใช้พิมพ์
+  function smartCap() {
+    const job = ($('input-job-name') || {}).value || '', sec = cpSec();
+    if (!jobBase(job)) return;
+    itemRows.forEach((r) => {
+      r._af = r._af || {};
+      const m = capMem[capKey(sec, job, r.label)];
+      const can = (f) => r._af[f] || String(r[f] == null ? '' : r[f]).trim() === '' || Number(r[f]) === 0;
+      const set = (f, v) => { if (v > 0 && can(f)) { r[f] = String(v); r._af[f] = 1; } else if (!v && r._af[f]) { r[f] = ''; delete r._af[f]; } };
+      if (!m) { ['boxCapacity', 'trayCapacity', 'rmrTrayCapacity'].forEach((f) => { if (r._af[f]) { r[f] = ''; delete r._af[f]; } }); if (r._af.trayEnabled) { r.trayEnabled = false; delete r._af.trayEnabled; } return; }
+      set('boxCapacity', m.box);
+      if (r.mode === 'rmr') set('rmrTrayCapacity', m.tray);
+      else { set('trayCapacity', m.tray); if (m.trayOn && m.tray && !r.trayEnabled && r._af.trayCapacity) { r.trayEnabled = true; r._af.trayEnabled = 1; } }
+    });
+  }
+  window.__capPull = capPull;
   function renderItemRows() {
     const container = $('item-list');
+    try { smartCap(); capPull(); } catch (e) {}
 
     // Remember which field was focused (and cursor position) before we
     // rebuild the DOM below — rebuilding replaces the input node itself,
@@ -4764,6 +4817,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
       updateSummaryLine();
     }));
 
+    container.querySelectorAll('[data-field]').forEach((el) => { const rw = itemRows.find((r) => r.rowId === el.dataset.row); if (rw && rw._af && rw._af[el.dataset.field]) { el.classList.add('jk-prefill'); el.title = 'ระบบใส่ให้อัตโนมัติ — แก้ได้'; } });
     container.querySelectorAll('[data-field]').forEach((el) => {
       const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
       el.addEventListener(evt, (e) => {
@@ -4779,6 +4833,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
           value = digitsOnly;
         }
         row[field] = value;
+        if (row._af && field !== 'label') delete row._af[field];
         renderItemRows();
         updateSummaryLine();
       });
@@ -4925,6 +4980,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     const box = $('unit-toggle'); if (!box) return;
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-unit]'); if (b) setFormUnit(b.dataset.unit, true); });
     $('input-job-name').addEventListener('input', autoUnit);
+    { let jt = 0; $('input-job-name').addEventListener('input', () => { clearTimeout(jt); jt = setTimeout(() => { renderItemRows(); updateSummaryLine(); }, 350); }); }
     $('input-job-category').addEventListener('change', autoUnit);
   })();
   function buildPayload() {
@@ -5082,6 +5138,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     }
     shipments.push(shipment);
     persistShipments();
+    try { capLearn(shipment); } catch (e) {}
     logBillAction(shipment, 'create');
     try { window.__sbLinkPre && window.__sbLinkPre(shipment); } catch (e) {}
 
@@ -5251,7 +5308,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
   }
   $('btn-reset-form').addEventListener('click', resetForm);
   // ใบเบิกล่วงหน้า → กด "เริ่มจัด" แล้วเติมยอดเบิกให้อัตโนมัติ (แก้ได้) — ไม่ทับยอดที่ผู้ใช้กรอกไว้แล้ว
-  window.__entryPrefill = function (qty, unit) {
+  window.__entryPrefill = function (qty, unit, sec) {
     try {
       const q = Number(qty); if (!(q > 0)) return false;
       if (!itemRows.length) addItemRow();
@@ -5259,10 +5316,9 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
       const fromPrev = window.__prefillLast && cur === window.__prefillLast; // ยอดเดิมที่ระบบเติมจากบิลก่อน (ยังไม่ได้แก้) — แทนที่ได้
       if (cur !== '' && Number(cur) !== 0 && !fromPrev) return false;
       if (unit === 'g' || unit === 'pcs') setFormUnit(unit, true);
-      r.totalPcs = String(q); window.__prefillLast = String(q);
+      r.totalPcs = String(q); window.__prefillLast = String(q); r._af = Object.assign(r._af || {}, { totalPcs: 1 });
+      if (sec === 'pack' || sec === 'refill') cpPut(CP_SEC_KEY, sec);
       renderItemRows(); updateSummaryLine();
-      const inp = document.querySelector('#page-entry .item-row [data-field="totalPcs"]');
-      if (inp) { inp.classList.add('jk-prefill'); inp.addEventListener('input', function () { inp.classList.remove('jk-prefill'); }, { once: true }); }
       return true;
     } catch (e) { return false; }
   };
@@ -7763,7 +7819,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v; };
       set('input-bill-number', r.bill_number); set('input-mo-number', r.mo_number); set('input-job-name', r.job_name);
       preBanner(true); window.scrollTo(0, 0);
-      const filled = window.__entryPrefill && window.__entryPrefill(r.total_qty, isBulk(r) ? 'g' : 'pcs');
+      const filled = window.__entryPrefill && window.__entryPrefill(r.total_qty, isBulk(r) ? 'g' : 'pcs', secOf(r));
       if (filled) showToast('ใส่ยอดเบิก ' + Number(r.total_qty).toLocaleString('th-TH') + ' ' + unitOf(r) + ' จากใบเบิกล่วงหน้าให้แล้ว — แก้ได้', 'success');
     }
     let ensuring = null;
