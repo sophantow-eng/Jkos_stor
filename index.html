@@ -7942,6 +7942,44 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       }
       return h + '</article>';
     }
+    // ===== มุมมอง "ต้องทำ": กล่องงานเล็กๆ แยกส่วน/บริษัท เห็นทันทีว่าเหลืออะไร =====
+    let tdMode = adapter.getItem('jkos_sb_view') !== 'list', tdOpen = {}, tdDoneOpen = false;
+    const tdDone = (r) => { const k = eff(r); return k === 'packed' || k === 'ready'; };
+    const TD_ORD = { overdue: 0, packing: 1, pending: 2, postponed: 3 };
+    function tdCard(r, o) {
+      const k = eff(r), c = ST[k], id = esc(r.bill_id), open = !!tdOpen[r.bill_id];
+      const nxt = k === 'packing' ? ['ready', '🚚 จัดเสร็จรอส่ง'] : k === 'ready' ? ['packed', '✅ ส่งมอบแล้ว'] : k === 'packed' ? null : ['packing', '⏳ เริ่มจัด'];
+      const can1 = !o.guest && nxt && canAct(r) && (isAdmin() || Number(r.change_count || 0) < 5);
+      const qty = r.total_qty ? '<em class="q">' + Number(r.total_qty || 0).toLocaleString('th-TH') + ' ' + unitOf(r) + '</em>' : '';
+      const carry = r.work_date < date ? '<em class="cy">ค้างจาก ' + String(r.work_date).slice(8, 10) + '/' + String(r.work_date).slice(5, 7) + '</em>' : '';
+      const nofull = !(Number(r.item_count || 0) > 0) && !o.guest ? '<em class="nf">📝 รอรายละเอียด</em>' : '';
+      return '<article class="tdc' + (open ? ' open' : '') + (tdDone(r) ? ' dn' : '') + '" style="--c:' + c[1] + '">' +
+        '<button type="button" class="tdb" data-a="tdx" data-id="' + id + '" aria-expanded="' + open + '"><span class="tdt">' + esc(r.job_name) + '</span><span class="tdpill">' + SI[k] + ' ' + c[0] + '</span>' +
+        '<span class="tdm"><em class="mo">MO ' + esc(r.mo_number) + '</em><em>บิล ' + esc(r.bill_number) + '</em>' + qty + carry + nofull + '</span></button>' +
+        (can1 ? '<div class="tda"><button type="button" class="tdn" data-a="set" data-id="' + id + '" data-s="' + nxt[0] + '">' + nxt[1] + '</button></div>' : '') +
+        (open ? '<div class="tdx">' + billH(r, o.mk(r, k)) + '</div>' : '') + '</article>';
+    }
+    function todoH(vis, o) {
+      const todo = vis.filter((r) => !tdDone(r)), done = vis.filter(tdDone);
+      const gs = {}, gk = [];
+      todo.forEach((r) => { const key = (secOf(r) || 'z') + '|' + (coOf(r) || 'z'); if (!gs[key]) { gs[key] = []; gk.push(key); } gs[key].push(r); });
+      const sOrd = { pack: 0, refill: 1, z: 2 }, cOrd = { jkos: 0, karmart: 1, z: 2 };
+      gk.sort((a, b) => { const x = a.split('|'), y = b.split('|'); return (sOrd[x[0]] - sOrd[y[0]]) || (cOrd[x[1]] - cOrd[y[1]]); });
+      const tot = {}; vis.forEach((r) => { const key = (secOf(r) || 'z') + '|' + (coOf(r) || 'z'); tot[key] = (tot[key] || 0) + 1; });
+      let h = '<section class="tdsum"><b>' + todo.length + '</b> งานที่ต้องทำ' + (done.length ? ' <span>· เสร็จแล้ว ' + done.length + '</span>' : '') + '</section>';
+      if (!todo.length) h += '<div class="empty"><b>🎉 ไม่มีงานค้างในตัวกรองนี้</b>' + (done.length ? 'ดูงานที่เสร็จแล้วได้ด้านล่าง' : '') + '</div>';
+      gk.forEach((key) => {
+        const rs = gs[key].slice().sort((a, b) => (TD_ORD[eff(a)] - TD_ORD[eff(b)]) || String(a.work_date).localeCompare(String(b.work_date)) || String(a.bill_number).localeCompare(String(b.bill_number)));
+        const x = key.split('|'), sr = { section: x[0] === 'z' ? '' : x[0] }, cr = { company: x[1] === 'z' ? '' : x[1] };
+        const left = rs.length, all = tot[key] || left, pct = Math.round(100 * (all - left) / all);
+        h += '<section class="tdg"><header class="tdh"><div class="tdhn">' + (sr.section ? secBadge(sr) : '<span class="sec" style="--c:#64748b">ไม่ระบุส่วน</span>') + (cr.company ? coBadge(cr) : '') + '</div><div class="tdhc">เหลือ <b>' + left + '</b><span> / ' + all + '</span></div></header><div class="tdp"><i style="width:' + pct + '%"></i></div>' +
+          rs.map((r) => tdCard(r, o)).join('') + '</section>';
+      });
+      if (done.length) h += '<button type="button" class="tddt" data-a="tdd" aria-expanded="' + tdDoneOpen + '">✅ เสร็จแล้ว ' + done.length + ' บิล <span>' + (tdDoneOpen ? '▲ ซ่อน' : '▼ แสดง') + '</span></button>' + (tdDoneOpen ? '<div class="tdg dn">' + done.map((r) => tdCard(r, o)).join('') + '</div>' : '');
+      return h;
+    }
+    const viewTogH = () => '<div class="vtog" role="group" aria-label="มุมมอง"><button type="button" data-a="tdv" data-v="todo" aria-pressed="' + tdMode + '" class="' + (tdMode ? 'on' : '') + '">✅ ต้องทำ</button><button type="button" data-a="tdv" data-v="list" aria-pressed="' + !tdMode + '" class="' + (!tdMode ? 'on' : '') + '">📋 รายละเอียดเต็ม</button></div>';
+    const bodyH = (vis, o) => viewTogH() + (tdMode ? '<div class="tdw">' + todoH(vis, o) + '</div>' : '<div class="list">' + vis.map((r) => { const k = eff(r); return billH(r, o.mk(r, k)); }).join('') + '</div>');
     function renderGuest() {
       skin(); ov.classList.remove('lo');
       const cnt = { pending: 0, packing: 0, packed: 0, postponed: 0, overdue: 0 }; gRows.forEach((r) => { const k = eff(r); cnt[k] = (cnt[k] || 0) + 1; });
@@ -7953,7 +7991,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
         (gOld ? '<div class="note warnb">ฐานข้อมูลยังเป็นแบบเก่า เห็นได้เฉพาะ "กำลังจัด" — แจ้งแอดมินให้รันไฟล์ supabase-guest-board.sql</div>' : '') +
         (gErr ? '<div class="note warnb">' + esc(gErr) + '</div>' : '') + summaryH(cnt, gRows.length, fl) + '<section class="secbar">' + coFiltH(gRows) + '</section>';
       if (!vis.length && !gErr) h += '<div class="empty">' + (gAt ? (gRows.length ? '<b>ไม่พบบิลในตัวกรองนี้</b>ลองกด "ทั้งหมด" หรือล้างช่องค้นหา' : '<b>ยังไม่มีบิลของวันที่เลือก</b>') : '<b>กำลังโหลด…</b>') + '</div>';
-      h += '<div class="list">' + vis.map((r) => { const k = eff(r); return billH(r, { guest: true, who: (k !== 'pending' && r.packer_key) ? whoG(r.packer_key, r.updated_at, WHO_L[k]) : '' }); }).join('') + '</div>';
+      h += bodyH(vis, { guest: true, mk: (r, k) => ({ guest: true, who: (k !== 'pending' && r.packer_key) ? whoG(r.packer_key, r.updated_at, WHO_L[k]) : '' }) });
       paint(h + '</div>');
     }
     function render() {
@@ -8019,7 +8057,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
           (teamOpen ? tk.map((x) => '<div class="team-r">' + avHtml(pfOf(x) && pfOf(x).photo, pName(x), 's') + '<div class="tx"><b>' + esc(pName(x)) + '</b><span class="sc-line">' + scopeChips(x) + '</span>' + (team[x].doing.length ? 'กำลังจัด: ' + team[x].doing.map((n) => esc(n)).join(', ') : (team[x].later ? 'จัดวันอื่น ' + team[x].later : 'ว่าง')) + '</div><span class="badge">เสร็จ ' + team[x].done + '</span></div>').join('') : '') + '</div>';
       }
       if (!vis.length) h += '<div class="empty">' + (rows.length ? '<b>ไม่พบบิลในตัวกรองนี้</b>ลองกด "ทั้งหมด" หรือล้างช่องค้นหา' : '<b>ยังไม่มีบิลของวันที่เลือก</b>กด "➕ ลงใบเบิกล่วงหน้า" เพื่อเริ่ม หรือบันทึกบิลในหน้า "บันทึกบิล" ระบบจะขึ้นให้ทุกคนเอง') + '</div>';
-      h += '<div class="list">' + vis.map((r) => { const k = eff(r); return billH(r, { guest: false, who: (pkOf(r) && k !== 'pending') ? whoH(pkOf(r), r.updated_at, WHO_L[k]) : '' }); }).join('') + '</div>';
+      h += bodyH(vis, { guest: false, mk: (r, k) => ({ guest: false, who: (pkOf(r) && k !== 'pending') ? whoH(pkOf(r), r.updated_at, WHO_L[k]) : '' }) });
       h += '<div class="dock">' + (can('create') ? '<button class="cta" data-a="pre">➕ ลงใบเบิกล่วงหน้า</button>' : '<div class="cta" style="text-align:center;opacity:.7">👀 ดูอย่างเดียว</div>') + '<button class="more" data-a="menu" aria-label="เมนู">⋯</button></div>';
       if (menuOpen) {
         const si = (a, ic, t, d, bad) => '<button class="si' + (bad ? ' bad' : '') + '" data-a="' + a + '"><span class="ic">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span></button>';
@@ -8200,6 +8238,9 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       if (menuOpen) { menuOpen = false; render(); if (a === 'menu-close') return; }
       if (a === 'menu-close') return;
       if (a === 'team') { teamOpen = !teamOpen; render(); return; }
+      if (a === 'tdv') { tdMode = t.dataset.v === 'todo'; adapter.setItem('jkos_sb_view', tdMode ? 'todo' : 'list'); render(); return; }
+      if (a === 'tdx') { const id = t.dataset.id; tdOpen[id] = !tdOpen[id]; render(); return; }
+      if (a === 'tdd') { tdDoneOpen = !tdDoneOpen; render(); return; }
       if (a === 'setpk') { showPackerPick(t.dataset.id); return; }
       if (a === 'unit') { await setUnit(t.dataset.id); return; }
       if (a === 'retry') { openBoard(); return; }
@@ -14823,6 +14864,84 @@ html body :is(.btn,.cta,button.btn-primary){transition:transform .08s ease,box-s
   function sync(){ try{ if(document.documentElement.getAttribute('data-theme')==='xmas') mount(true); else if(still&&still.matches) unmount(); else mount(false); }catch(e){} }
   try{ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){}
   sync();
+})();
+</script>
+<style id="jk-todo">
+/* ===== สถานะจัดของ · มุมมอง "ต้องทำ" ===== */
+/* โหมดต้องทำ: ย่อส่วนหัว (ตัวกรองเลื่อนแนวนอนบรรทัดเดียว) ให้เห็นงานเร็วขึ้น */
+#sb-ov .w:has(.tdw) .chips{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px 2px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#sb-ov .w:has(.tdw) .chips .chip{flex:none;min-height:44px}
+#sb-ov .w:has(.tdw) .sum{padding:10px 14px}
+#sb-ov .w:has(.tdw) .secbar{padding:4px 12px 0}
+#sb-ov .w:has(.tdw) .note{display:none}
+#sb-ov .vtog{display:flex;gap:4px;padding:4px;margin:6px 0 10px;border:1px solid var(--sb-line);border-radius:14px;background:var(--sb-card)}
+#sb-ov .vtog button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--sb-soft);font:800 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+#sb-ov .vtog button.on{background:var(--sb-brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#sb-ov .tdsum{display:flex;align-items:baseline;gap:6px;margin:2px 2px 8px;font-size:15px;color:var(--sb-ink)}
+#sb-ov .tdsum b{font-size:28px;line-height:1}
+#sb-ov .tdsum span{color:var(--sb-soft);font-size:13px}
+#sb-ov .tdg{margin:0 0 16px}
+#sb-ov .tdh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 6px}
+#sb-ov .tdhn{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#sb-ov .tdhc{flex:none;font-size:13px;color:var(--sb-soft);white-space:nowrap}
+#sb-ov .tdhc b{font-size:20px;color:var(--sb-ink)}
+#sb-ov .tdp{height:5px;border-radius:99px;background:var(--sb-line);overflow:hidden;margin:0 2px 8px}
+#sb-ov .tdp i{display:block;height:100%;background:#16a34a;border-radius:99px;transition:width .3s ease}
+#sb-ov .tdc{position:relative;background:var(--sb-card);border:1px solid var(--sb-line);border-radius:14px;margin:0 0 8px;overflow:hidden;padding-left:6px}
+#sb-ov .tdc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+#sb-ov .tdb{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:start;width:100%;text-align:left;border:0;background:none;color:var(--sb-ink);padding:10px 12px 8px;font:inherit;cursor:pointer;min-height:56px}
+#sb-ov .tdt{font-size:17px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#sb-ov .tdpill{grid-column:2;grid-row:1;font-size:12px;font-weight:800;color:var(--c);white-space:nowrap;padding-top:2px}
+#sb-ov .tdm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 6px}
+#sb-ov .tdm em{font-style:normal;font-size:12px;color:var(--sb-soft);background:color-mix(in srgb,var(--sb-line) 55%,transparent);border-radius:7px;padding:1px 7px}
+#sb-ov .tdm em.mo{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;color:var(--sb-ink)}
+#sb-ov .tdm em.q{font-weight:800;color:var(--sb-ink)}
+#sb-ov .tdm em.cy{color:#b45309;font-weight:700}
+#sb-ov .tdm em.nf{color:#b45309}
+#sb-ov .tda{padding:0 12px 10px}
+#sb-ov .tdn{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--sb-brand);color:#fff;font:800 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+#sb-ov .tdn:active{transform:scale(.98)}
+#sb-ov .tdx{padding:0 8px 8px;border-top:1px dashed var(--sb-line);margin-top:2px;padding-top:8px}
+#sb-ov .tdc.dn{opacity:.78}
+#sb-ov .tddt{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border:1px dashed var(--sb-line2);background:transparent;color:var(--sb-ink);border-radius:12px;padding:0 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;margin:2px 0 10px}
+#sb-ov .tddt span{color:var(--sb-soft);font-weight:600;font-size:13px}
+</style>
+<style id="jk-ux2">
+/* ===== UX: คนใหม่ใช้ง่าย + ลื่น ===== */
+.jk-welcome{position:relative;margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1.5px solid var(--border-strong,#d9d0b8);background:var(--surface,#fff);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.jk-welcome h2{margin:0 0 2px;font-size:18px;font-weight:800}
+.jk-welcome p{margin:0 0 10px;color:var(--ink-soft,#666);font-size:14px;line-height:1.5}
+.jk-wsteps{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.jk-wsteps button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;border:1.5px solid var(--border,#e4dccb);border-radius:14px;background:var(--surface-muted,#f7f3ea);color:inherit;padding:8px 12px;font:inherit;cursor:pointer}
+.jk-wsteps button:active{transform:scale(.98)}
+.jk-wsteps i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand-600,#9a4208);color:#fff;font:800 15px/1 inherit;font-style:normal}
+.jk-wsteps b{display:block;font-size:15px}
+.jk-wsteps small{display:block;color:var(--ink-soft,#666);font-size:12.5px}
+.jk-wok{width:100%;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink-soft,#666);font:700 14px inherit;cursor:pointer;text-decoration:underline}
+/* ลื่น: ข้ามการเรนเดอร์การ์ดที่อยู่นอกจอ */
+#sb-ov .list>.bill,#sb-ov .tdc:not(.open){content-visibility:auto;contain-intrinsic-size:auto 150px}
+#sb-ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:reduce){.jk-wsteps button:active{transform:none}}
+</style>
+<script id="jk-welcome-js">
+(function(){
+  try{
+    var KEY='jkos_welcome_v1', dash=document.getElementById('page-dashboard');
+    if(!dash||localStorage.getItem(KEY)) return;
+    var wrap=dash.querySelector('.ux-qa-wrap'); if(!wrap) return;
+    var c=document.createElement('section'); c.className='jk-welcome'; c.setAttribute('aria-label','เริ่มต้นใช้งาน');
+    c.innerHTML='<h2>👋 ยินดีต้อนรับสู่ JKOS</h2><p>ใช้ครั้งแรก? ทำตาม 3 ขั้นนี้ได้เลย แตะที่ขั้นตอนเพื่อเริ่ม</p><ol class="jk-wsteps">'+
+      '<li><button type="button" data-q="0"><i>1</i><span><b>รับเข้าสินค้า</b><small>เมื่อของมาถึง กรอกเข้าสต็อกก่อน</small></span></button></li>'+
+      '<li><button type="button" data-q="2"><i>2</i><span><b>สร้างใบเบิก</b><small>กรอกเลขบิล + MO + ชื่องาน แล้วบันทึก</small></span></button></li>'+
+      '<li><button type="button" data-q="3"><i>3</i><span><b>ติดตามสถานะจัดของ</b><small>ดูว่ามีงานอะไรต้องทำ เหลืออะไรบ้าง</small></span></button></li></ol>'+
+      '<button type="button" class="jk-wok">เข้าใจแล้ว ไม่ต้องแสดงอีก</button>';
+    c.addEventListener('click',function(e){
+      var s=e.target.closest('[data-q]'), ok=e.target.closest('.jk-wok');
+      if(s){ var q=wrap.querySelector('.ux-qa[data-i="'+s.dataset.q+'"]'); if(q) q.click(); }
+      else if(ok){ try{localStorage.setItem(KEY,'1');}catch(_){} if(c.parentNode) c.parentNode.removeChild(c); }
+    });
+    wrap.parentNode.insertBefore(c,wrap);
+  }catch(e){}
 })();
 </script>
 </body>
