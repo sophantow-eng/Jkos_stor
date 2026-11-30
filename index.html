@@ -5250,6 +5250,22 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     refreshJobNameDatalist();
   }
   $('btn-reset-form').addEventListener('click', resetForm);
+  // ใบเบิกล่วงหน้า → กด "เริ่มจัด" แล้วเติมยอดเบิกให้อัตโนมัติ (แก้ได้) — ไม่ทับยอดที่ผู้ใช้กรอกไว้แล้ว
+  window.__entryPrefill = function (qty, unit) {
+    try {
+      const q = Number(qty); if (!(q > 0)) return false;
+      if (!itemRows.length) addItemRow();
+      const r = itemRows[0], cur = String(r.totalPcs || '').trim();
+      const fromPrev = window.__prefillLast && cur === window.__prefillLast; // ยอดเดิมที่ระบบเติมจากบิลก่อน (ยังไม่ได้แก้) — แทนที่ได้
+      if (cur !== '' && Number(cur) !== 0 && !fromPrev) return false;
+      if (unit === 'g' || unit === 'pcs') setFormUnit(unit, true);
+      r.totalPcs = String(q); window.__prefillLast = String(q);
+      renderItemRows(); updateSummaryLine();
+      const inp = document.querySelector('#page-entry .item-row [data-field="totalPcs"]');
+      if (inp) { inp.classList.add('jk-prefill'); inp.addEventListener('input', function () { inp.classList.remove('jk-prefill'); }, { once: true }); }
+      return true;
+    } catch (e) { return false; }
+  };
 
   // -----------------------------------------------------------------
   // Stock page
@@ -7747,6 +7763,8 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v; };
       set('input-bill-number', r.bill_number); set('input-mo-number', r.mo_number); set('input-job-name', r.job_name);
       preBanner(true); window.scrollTo(0, 0);
+      const filled = window.__entryPrefill && window.__entryPrefill(r.total_qty, isBulk(r) ? 'g' : 'pcs');
+      if (filled) showToast('ใส่ยอดเบิก ' + Number(r.total_qty).toLocaleString('th-TH') + ' ' + unitOf(r) + ' จากใบเบิกล่วงหน้าให้แล้ว — แก้ได้', 'success');
     }
     let ensuring = null;
     (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 1500))(() => { try { loadLib().catch(() => {}); } catch (e) {} }); // โหลดไลบรารีรอไว้ ให้เปิดหน้าสถานะได้ทันที
@@ -15298,5 +15316,6 @@ html body :is(.btn,.cta,button.btn-primary){transition:transform .08s ease,box-s
   setTimeout(mount, 1500);
 })();
 </script>
+<style id="jk-prefill">#page-entry input.jk-prefill{border-color:#16a34a!important;border-style:solid!important;background:color-mix(in srgb,#16a34a 9%,var(--surface,#fff))!important;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 22%,transparent)}</style>
 </body>
 </html>
