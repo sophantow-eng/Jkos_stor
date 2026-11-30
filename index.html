@@ -7365,7 +7365,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
     let preUnit = 'pcs', preUnitMan = false;
     function setPreUnit(u, man) { preUnit = u === 'g' ? 'g' : 'pcs'; if (man) preUnitMan = true; dt.querySelectorAll('[data-punit]').forEach((b) => b.classList.toggle('on', b.dataset.punit === preUnit)); const l = document.getElementById('sb-p-ql'); if (l) l.textContent = 'ยอดงาน (' + (preUnit === 'g' ? 'กรัม' : 'ชิ้น') + ')'; }
     // ===== เลือกงาน / เพิ่มงานไว้เลือกครั้งหน้า / ปุ่มเลือกเบอร์ (ลงใบเบิกล่วงหน้า) =====
-    const PJ_KEY = 'jkos_pre_jobs_v1', PN_MAX = 24;
+    const PJ_KEY = 'jkos_pre_jobs_v1', PN_MAX = 30;
     let preBase = '', preNum = '';
     const splitJob = (v) => { const t = String(v || '').trim(), m = t.match(/^(.*?)[\s]*(?:#|เบอร์\s*)\s*(\d{1,3})\s*$/i); return m ? { base: m[1].trim(), num: m[2] } : { base: t, num: '' }; };
     const pad2 = (n) => String(n).length < 2 ? '0' + n : String(n);
