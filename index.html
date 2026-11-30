@@ -7948,15 +7948,20 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
     const TD_ORD = { overdue: 0, packing: 1, pending: 2, postponed: 3 };
     function tdCard(r, o) {
       const k = eff(r), c = ST[k], id = esc(r.bill_id), open = !!tdOpen[r.bill_id];
-      const nxt = k === 'packing' ? ['ready', '🚚 จัดเสร็จรอส่ง'] : k === 'ready' ? ['packed', '✅ ส่งมอบแล้ว'] : k === 'packed' ? null : ['packing', '⏳ เริ่มจัด'];
-      const can1 = !o.guest && nxt && canAct(r) && (isAdmin() || Number(r.change_count || 0) < 5);
+      const rs = r.status, full = Number(r.item_count || 0) > 0;
+      // ปุ่มขั้นถัดไปดูจากสถานะจริงของบิล (บิลค้างข้ามวันจะแสดง "เกินกำหนด" แต่ยังรู้ว่ากำลังจัดอยู่)
+      const nxt = rs === 'packed' ? null
+        : !full ? ['startpre', '🧾 ' + (rs === 'packing' || rs === 'ready' ? 'ใส่รายละเอียดบิล' : 'เริ่มจัด · ใส่รายละเอียด'), 'startpre']
+        : rs === 'packing' ? ['ready', '🚚 จัดเสร็จรอส่ง'] : rs === 'ready' ? ['packed', '✅ ส่งมอบงานแล้ว'] : ['packing', '⏳ เริ่มจัด'];
+      const can1 = !o.guest && nxt && canAct(r) && (nxt[2] === 'startpre' || isAdmin() || Number(r.change_count || 0) < 5);
+      const subSt = k === 'overdue' && (rs === 'packing' || rs === 'ready') ? ' · ' + ST[rs][0] : '';
       const qty = r.total_qty ? '<em class="q">' + Number(r.total_qty || 0).toLocaleString('th-TH') + ' ' + unitOf(r) + '</em>' : '';
       const carry = r.work_date < date ? '<em class="cy">ค้างจาก ' + String(r.work_date).slice(8, 10) + '/' + String(r.work_date).slice(5, 7) + '</em>' : '';
       const nofull = !(Number(r.item_count || 0) > 0) && !o.guest ? '<em class="nf">📝 รอรายละเอียด</em>' : '';
       return '<article class="tdc' + (open ? ' open' : '') + (tdDone(r) ? ' dn' : '') + '" style="--c:' + c[1] + '">' +
-        '<button type="button" class="tdb" data-a="tdx" data-id="' + id + '" aria-expanded="' + open + '"><span class="tdt">' + esc(r.job_name) + '</span><span class="tdpill">' + SI[k] + ' ' + c[0] + '</span>' +
+        '<button type="button" class="tdb" data-a="tdx" data-id="' + id + '" aria-expanded="' + open + '"><span class="tdt">' + esc(r.job_name) + '</span><span class="tdpill">' + SI[k] + ' ' + c[0] + subSt + '</span>' +
         '<span class="tdm"><em class="mo">MO ' + esc(r.mo_number) + '</em><em>บิล ' + esc(r.bill_number) + '</em>' + qty + carry + nofull + '</span></button>' +
-        (can1 ? '<div class="tda"><button type="button" class="tdn" data-a="set" data-id="' + id + '" data-s="' + nxt[0] + '">' + nxt[1] + '</button></div>' : '') +
+        (can1 ? '<div class="tda"><button type="button" class="tdn" data-a="' + (nxt[2] || 'set') + '" data-id="' + id + '" data-s="' + nxt[0] + '">' + nxt[1] + '</button></div>' : '') +
         (open ? '<div class="tdx">' + billH(r, o.mk(r, k)) + '</div>' : '') + '</article>';
     }
     function todoH(vis, o) {
@@ -8313,7 +8318,14 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       else if (a === 'chpw') { recovering = true; mode = 'recovery'; render(); }
       else if (a === 'cancelpw') { recovering = false; mode = 'login'; render(); }
       else if (a === 'logout') { await sb.auth.signOut(); }
-      else if (a === 'set') await setStatus(t.dataset.id, t.dataset.s);
+      else if (a === 'set') {
+        const was = (rowOf(t.dataset.id) || {}).status;
+        if (t.classList.contains('tdn')) { t.disabled = true; t.textContent = 'กำลังบันทึก…'; }
+        await setStatus(t.dataset.id, t.dataset.s);
+        const now = (rowOf(t.dataset.id) || {}).status;
+        if (open && view === 'list') render();
+        if (t.classList.contains('tdn') && now === t.dataset.s && now !== was) showToast(SI[now] + ' ' + ST[now][0] + ' แล้ว', 'success');
+      }
       else if (a === 'push') await pushLocal();
       else if (a === 'list') { view = 'list'; render(); }
                   else if (a === 'seccosave') { await saveSecCos(); }
