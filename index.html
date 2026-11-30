@@ -7819,8 +7819,12 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v; };
       set('input-bill-number', r.bill_number); set('input-mo-number', r.mo_number); set('input-job-name', r.job_name);
       preBanner(true); window.scrollTo(0, 0);
-      const filled = window.__entryPrefill && window.__entryPrefill(r.total_qty, isBulk(r) ? 'g' : 'pcs', secOf(r));
-      if (filled) showToast('ใส่ยอดเบิก ' + Number(r.total_qty).toLocaleString('th-TH') + ' ' + unitOf(r) + ' จากใบเบิกล่วงหน้าให้แล้ว — แก้ได้', 'success');
+      // ใบเบิกล่วงหน้า: total_qty = ยอดต่อรายการ · บิลที่มีรายละเอียดแล้ว: total_qty = ยอดรวมทุกรายการ → ใช้ยอดของรายการแรกแทน
+      const its = (r.detail && Array.isArray(r.detail.items)) ? r.detail.items : null, nIt = Number(r.item_count || 0);
+      const perItem = nIt > 0 ? ((its && its[0] && Number(its[0].totalPcs)) || (nIt > 0 ? Math.round(Number(r.total_qty || 0) / nIt) : 0)) : Number(r.total_qty || 0);
+      const filled = window.__entryPrefill && window.__entryPrefill(perItem, isBulk(r) ? 'g' : 'pcs', secOf(r));
+      if (filled && window.__preBill) window.__preBill.qty = perItem;
+      if (filled) showToast('ใส่ยอดเบิก ' + Number(perItem).toLocaleString('th-TH') + ' ' + unitOf(r) + ' จากใบเบิกล่วงหน้าให้แล้ว — แก้ได้', 'success');
     }
     let ensuring = null;
     (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 1500))(() => { try { loadLib().catch(() => {}); } catch (e) {} }); // โหลดไลบรารีรอไว้ ให้เปิดหน้าสถานะได้ทันที
