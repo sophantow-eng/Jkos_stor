@@ -1829,6 +1829,14 @@ window.JKOS_THEME = (function(){
       '--brand-900':'#120B04','--brand-800':'#FF9A3D','--brand-700':'#FFBB7A','--brand-600':'#AD520A','--brand-500':'#E9822A','--brand-100':'#36210E','--brand-800-rgb':'255,154,61','--brand-700-rgb':'255,187,122',
       '--hot':'#FFAE3B','--hot-ink':'#1B1007','--pit':'#120D08','--card':'#1E1610','--hdr':'#1A130D'
     }},
+    floor: { label:'พื้นโกดัง เขียวเข้ม', sw1:'#17483A', sw2:'#EEF3F0', accents:ACCENTS_LIGHT, base:{
+      /* แบบ B: พื้นขาวอมเขียวเย็น + เขียวเข้ม สีหลักสีเดียว (ผ่าน WCAG AA) */
+      '--bg':'#EEF3F0','--surface':'#FFFFFF','--surface-muted':'#E4ECE7',
+      '--ink':'#14201B','--ink-soft':'#4F5E57','--ink-faint':'#5A6862',
+      '--border':'#D5E0DA','--border-strong':'#A9BDB2','--sidebar-800':'#0F2E25',
+      '--brand-900':'#0B1F19','--brand-800':'#17604B','--brand-700':'#17604B','--brand-600':'#17483A','--brand-500':'#2E8B6A','--brand-100':'#DDEDE5','--brand-800-rgb':'23,96,75','--brand-700-rgb':'23,96,75',
+      '--hot':'#17483A','--hot-ink':'#FFFFFF','--pit':'#EEF3F0','--card':'#FFFFFF','--hdr':'#FFFFFF'
+    }},
     warehouseLight: { label:'คลังสินค้า สว่าง', sw1:'#E67E1A', sw2:'#EADCC6', accents:ACCENTS_LIGHT, base:{
       /* ครีมกระดาษลัง + ส้มไหม้ (ผ่าน WCAG AA) */
       '--bg':'#FAF3E8','--surface':'#FFFFFF','--surface-muted':'#F5EBDC',
@@ -1875,7 +1883,7 @@ window.JKOS_THEME = (function(){
     if (window.JKOS_BG) window.JKOS_BG.render();
   }
   function currentTheme(){
-    try{ return localStorage.getItem(STORAGE_KEY) || 'warehouse'; }catch(e){ return 'warehouse'; }
+    try{ return localStorage.getItem(STORAGE_KEY) || 'floor'; }catch(e){ return 'floor'; }
   }
   /* One-time switch: everyone lands on the warehouse look. After this they
      can still pick any other theme from the theme switcher and it sticks. */
@@ -1883,6 +1891,11 @@ window.JKOS_THEME = (function(){
     if (!localStorage.getItem('jkos-theme-wh-default-v2')) {
       localStorage.setItem('jkos-theme-wh-default-v2', '1');
       localStorage.setItem(STORAGE_KEY, 'warehouse');
+    }
+    /* โฉมใหม่ (แบบ B) เป็นค่าเริ่มต้น: ย้ายทุกคนครั้งเดียว แล้วเลือกธีมอื่นเองได้ตามเดิม */
+    if (!localStorage.getItem('jkos-theme-floor-v1')) {
+      localStorage.setItem('jkos-theme-floor-v1', '1');
+      localStorage.setItem(STORAGE_KEY, 'floor');
     }
   }catch(e){}
   applyTheme(currentTheme());
@@ -2114,7 +2127,7 @@ window.JKOS_BG = (function(){
 .a1-sub{margin-top:8px;font-size:12px;color:var(--ink-faint)}.a1-sub.bad{color:var(--brick-700);font-weight:700}
 </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap"></noscript>
 <style id="jk-worker">
 /* ตัวการ์ตูนคนงาน (เสื้อ JKOS น้ำเงิน) แทนแมว — แมวแสดงเฉพาะธีมแมว/แมวดำ */
 html:not([data-theme^="cat"]){--cat-brand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%23FFB224'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%23E89A0C'/%3E%3C/svg%3E");--cat-rcv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%2334C77B'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%231FA05F'/%3E%3C/svg%3E");--cat-wh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%234C9EFF'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%232E7FE0'/%3E%3C/svg%3E");--cat-bill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%23FF7A2F'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%23DB5E16'/%3E%3C/svg%3E");--cat-track:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%23A66BFF'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%238445E0'/%3E%3C/svg%3E");--cat-rep:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cpath d='M8 97 C8 78 27 70 48 70 C69 70 88 78 88 97 Z' fill='%231D4ED8'/%3E%3Cpath d='M38 70 L48 82 L58 70 Z' fill='%23EAF0FF'/%3E%3Cpath d='M8 97 C8 88 12 82 18 78 L24 97 Z M88 97 C88 88 84 82 78 78 L72 97 Z' fill='%23173FB0'/%3E%3Ctext x='48' y='94' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='11' letter-spacing='.5' fill='%23fff'%3EJKOS%3C/text%3E%3Crect x='42' y='60' width='12' height='13' rx='4' fill='%23E3A877'/%3E%3Ccircle cx='23.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Ccircle cx='72.5' cy='52' r='5.2' fill='%23F2BE92'/%3E%3Cellipse cx='48' cy='51' rx='24' ry='22' fill='%23F8D3AE' stroke='%232B2233' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='34' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Ccircle cx='62' cy='59' r='4.4' fill='%23FF8FA3' opacity='.35'/%3E%3Cellipse cx='39' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Cellipse cx='57' cy='52' rx='3' ry='3.8' fill='%232B2233'/%3E%3Ccircle cx='40' cy='50.6' r='1.1' fill='%23fff'/%3E%3Ccircle cx='58' cy='50.6' r='1.1' fill='%23fff'/%3E%3Cpath d='M34 45 Q39 42.5 44 45 M52 45 Q57 42.5 62 45' stroke='%235A3A22' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M41 61 Q48 67.5 55 61' stroke='%232B2233' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 43 C23 23 34 14 48 14 C62 14 73 23 73 43 Z' fill='%23F6CE2E'/%3E%3Crect x='43' y='14' width='10' height='25' rx='3' fill='%23fff' opacity='.42'/%3E%3Crect x='17' y='38' width='62' height='7.5' rx='3.75' fill='%23D9AE0F'/%3E%3C/svg%3E");}
@@ -6777,6 +6790,20 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
 #sb-dt .scanbtns button{flex:1;min-height:52px;border-radius:12px;border:0;background:var(--sb-brand);color:#fff;font:inherit;font-size:16px;font-weight:700}
 #sb-dt .scanbtns button:last-child{background:var(--sb-card);color:var(--sb-ink);border:1.5px solid var(--sb-line2)}
 #sb-dt .scanbtns button:disabled{opacity:.5}
+#sb-dt .pslip{position:relative;margin:2px 0 10px;padding:10px 26px 8px;border-radius:6px;background:#fff;border:1px solid #C9DCCF;color:#14201B;font-weight:500;box-shadow:0 1px 0 #C9DCCF,0 6px 14px -10px rgba(20,32,27,.35);animation:slipIn .5s cubic-bezier(.2,.8,.2,1)}
+#sb-dt .pslip::before,#sb-dt .pslip::after{content:"";position:absolute;top:6px;bottom:6px;width:10px;background:radial-gradient(circle at 5px 7px,#EEF3F0 3.2px,#B8CABF 3.6px,transparent 4.2px) 0 0/10px 15px repeat-y}
+#sb-dt .pslip::before{left:7px}#sb-dt .pslip::after{right:7px}
+#sb-dt .pslip .sl-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#4F5E57;padding-bottom:6px;border-bottom:1px dashed #A9BDB2;margin-bottom:2px}
+#sb-dt .pslip .sl-h em{font-style:normal;font-weight:600;color:#17604B}
+#sb-dt .pslip .sl-r{display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:32px;gap:8px;font-size:14px}
+#sb-dt .pslip .sl-r span{display:flex;align-items:center;gap:7px;color:#4F5E57;font-size:12.5px}
+#sb-dt .pslip .sl-r span::before{content:"";width:10px;height:10px;border-radius:3px;border:2px solid var(--k);flex:none}
+#sb-dt .pslip .sl-r b{font-weight:700;font-size:15px;word-break:break-word;justify-self:start}
+#sb-dt .pslip .sl-r:nth-child(odd){background:#EAF4EC;margin:0 -16px;padding:0 16px}
+#sb-dt .pslip .sl-r.q b{background:linear-gradient(transparent 62%,#FDE68A 62%);color:#7A4B00}
+#sb-dt .pslip .c-imc{--k:#E5484D}#sb-dt .pslip .c-mo{--k:#F08C2E}#sb-dt .pslip .c-job{--k:#3DA35D}#sb-dt .pslip .c-num{--k:#3B82F6}#sb-dt .pslip .c-qty{--k:#A855F7}
+@keyframes slipIn{from{transform:translateY(-14px);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){#sb-dt .pslip{animation:none}}
 #sb-dt .scanmsg{margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--sb-soft)}
 #sb-dt .scanmsg.ok{color:#16a34a;font-weight:600}#sb-dt .scanmsg.warn{color:#d97706;font-weight:600}#sb-dt .scanmsg.bad{color:#dc2626;font-weight:600}
 #sb-dt .pjobs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
@@ -7468,7 +7495,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       raw = raw || {};
       const st = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
       const bills = [];
-      (Array.isArray(raw.bill_numbers) ? raw.bill_numbers : []).forEach((b) => { const m = st(b).match(/[A-Za-z]{2,4}\d{6,}/); if (m && bills.indexOf(m[0].toUpperCase()) < 0) bills.push(m[0].toUpperCase()); });
+      (Array.isArray(raw.bill_numbers) ? raw.bill_numbers : []).forEach((b) => { const m = st(b).match(/[A-Za-z]{2,4}\d{6,}|[A-Za-z]\d-\d{6,}/); if (m && bills.indexOf(m[0].toUpperCase()) < 0) bills.push(m[0].toUpperCase()); });
       const moRaw = st(raw.mo_number).replace(/^m\s*\/?\s*o\s*[-:]?\s*/i, '').replace(/[\s-]/g, '');
       const mo = /^[A-Za-z]{2}\d{5,}$/.test(moRaw) ? moRaw.toUpperCase() : null;
       let job = st(raw.job_name).replace(/^pr\s*[:：]\s*/i, ''); if (job.length > 200) job = job.slice(0, 200);
@@ -7477,7 +7504,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const unsure = (Array.isArray(raw.uncertain_fields) ? raw.uncertain_fields : []).filter((f) => ['bill_number', 'mo_number', 'job_name', 'plan_qty'].indexOf(f) >= 0);
       const need = (k, ok) => { if (!ok && unsure.indexOf(k) < 0) unsure.push(k); };
       need('mo_number', !!mo); need('bill_number', bills.length > 0); need('job_name', !!job); need('plan_qty', qty != null);
-      return { is_form: raw.is_issue_material_form !== false, bill_numbers: bills, mo_number: mo, job_name: job || null, job_name_derived: !!raw.job_name_derived, job_name_truncated: !!raw.job_name_truncated, plan_qty: qty, unit: st(raw.plan_unit).toLowerCase().replace(/\.$/, '') || null, uncertain_fields: unsure };
+      return { form_type: st(raw.form_type), job_base: st(raw.job_base), job_num: st(raw.job_num), is_form: raw.is_issue_material_form !== false, bill_numbers: bills, mo_number: mo, job_name: job || null, job_name_derived: !!raw.job_name_derived, job_name_truncated: !!raw.job_name_truncated, plan_qty: qty, unit: st(raw.plan_unit).toLowerCase().replace(/\.$/, '') || null, uncertain_fields: unsure };
     }
     // ===== อ่านใบเบิกในเครื่อง (ฟรี ไม่ใช้คีย์ AI ไม่ส่งรูปออกนอกมือถือ) ด้วย Tesseract.js =====
     // PRE_SCAN_MODE: 'ocr' = อ่านในเครื่อง (ค่าเริ่มต้น, ฟรี) | 'cloud' = ใช้ scan_start/scan_result เดิมใน Supabase
@@ -7577,6 +7604,144 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const name = core.concat(anchors.filter((a) => !core.some((x) => x.toUpperCase() === a))).join(' ').slice(0, 200);
       return { name, prBad };
     }
+    // ===== ตัวอ่านใบเบิก/ใบร้องขอ รุ่นโหวตหลายรอบ =====
+    // อ่านรูปเดียวกันหลายแบบ แล้วให้แต่ละช่อง "โหวต" กัน ตัวที่อ่านผิดรอบเดียวจะแพ้ตัวที่อ่านถูกหลายรอบ
+    // ใบเบิก (ISSUE MATERIAL): เลขที่ IMC, M/O-JK…, ชื่องาน+เบอร์ (จากบรรทัด PR และรายการวัตถุดิบ), Plan
+    // ใบร้องขอ (PICK LIST): เลขที่เอกสาร L1-…, M/O ในตาราง, ชื่องาน+เบอร์ จาก Part Name, จำนวน
+    const PRE_DIG = { O: '0', o: '0', Q: '0', D: '0', I: '1', l: '1', i: '1', '|': '1', '!': '1', L: '1', S: '5', s: '5', B: '8', G: '6', Z: '2', z: '2' };
+    function preDig(s) { return String(s).replace(/[OoQDIli|!LSsBGZz]/g, (c) => PRE_DIG[c]); }
+    // โหวตทีละหลัก: ตัวเลขยาวเท่ากันหลายตัว เอาหลักที่เจอมากที่สุดในแต่ละตำแหน่ง
+    function preVoteDigits(cands) {
+      if (!cands.length) return null;
+      const byLen = {}; cands.forEach((c) => { (byLen[c.length] = byLen[c.length] || []).push(c); });
+      const best = Object.values(byLen).sort((a, b) => b.length - a.length)[0];
+      let out = '', agree = 0;
+      for (let i = 0; i < best[0].length; i++) {
+        const cnt = {}; best.forEach((c) => { cnt[c[i]] = (cnt[c[i]] || 0) + 1; });
+        const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; out += top;
+        if (cnt[top] === best.length) agree++;
+      }
+      return { v: out, n: best.length, all: cands.length, sure: best.length >= 2 && agree === best[0].length };
+    }
+    function preTally(arr) { const m = {}; arr.forEach((x) => { m[x] = (m[x] || 0) + 1; }); return Object.keys(m).sort((a, b) => m[b] - m[a]).map((k) => ({ v: k, n: m[k] })); }
+    const PRE_STOP = new Set(['bottle', 'cap', 'cover', 'wiper', 'label', 'box', 'display', 'carton', 'sticker', 'clear', 'vacuum', 'plastic', 'jar', 'pump', 'tube', 'lid', 'silk', 'screen', 'inner', 'outer', 'tray', 'bag', 'shrink', 'film', 'pcs', 'pes', 'ea', 'plan', 'issue', 'material', 'page', 'date', 'size', 'sup', 'get', 'plaspack', 'cathy', 'doll', 'dol', 'doli', 'doil', 'thy', 'cat', 'part', 'code', 'name', 'line', 'pick', 'list', 'lipstick', 'jkos', 'laboratories', 'mm']);
+    const PRE_VOC = ['Glow', 'Oil', 'Tint', 'Tada', 'Matte', 'Nude', 'Cheek', 'Lip', 'Gloss', 'Cream', 'Powder', 'Blush', 'Eye', 'Shadow', 'Mascara', 'Liner', 'Foundation', 'Concealer', 'Primer', 'Serum', 'Lotion', 'Balm', 'Velvet', 'Water', 'Jelly', 'Glass', 'Skin', 'Cushion', 'Brow', 'Bright', 'Sheer', 'Mousse', 'Butter'];
+    function preEd1(a, b) {
+      if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+      return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+    }
+    // แก้คำอังกฤษที่ OCR อ่านผิดตัวเดียว (Oi! → Oil, Giow → Glow, ‘int → Tint)
+    function preSnapWord(w) {
+      const k = w.toLowerCase().replace(/[!|1]/g, 'l');
+      const v = PRE_VOC.find((x) => x.toLowerCase() === k) || (k.length >= 3 && PRE_VOC.find((x) => x.length >= 3 && preEd1(x.toLowerCase(), k)));
+      return v || w;
+    }
+    // ชื่องาน = ลำดับคำอังกฤษที่ซ้ำกันหลายบรรทัดในรายการ (ตัดคำชนิดของ ยี่ห้อ ขนาด ออก)
+    function preJobName(lines) {
+      const cnt = {}, form = {};
+      lines.forEach((l) => {
+        const seen = new Set();
+        const toks = l.replace(/\[[^\]]*\]|\([^)]*\)/g, ' | ').split(/\s+/);
+        let run = [];
+        const flush = () => {
+          for (let n = Math.min(4, run.length); n >= 1; n--) for (let i = 0; i + n <= run.length; i++) {
+            const g = run.slice(i, i + n), k = g.map((x) => x.toLowerCase()).join(' ');
+            if (seen.has(k)) continue; seen.add(k); cnt[k] = (cnt[k] || 0) + 1; form[k] = g.join(' ');
+          }
+          run = [];
+        };
+        toks.forEach((t) => {
+          let w = t.replace(/^[^A-Za-z]+|[^A-Za-z!|]+$/g, '');
+          if (!w || /[^A-Za-z!|]/.test(w) || w.replace(/[!|]/g, '').length < 3) { flush(); return; }
+          w = preSnapWord(w);
+          if (PRE_STOP.has(w.toLowerCase()) || /^[A-Z]{2,3}$/.test(w) && PRE_VOC.indexOf(w) < 0) { flush(); return; }
+          run.push(w.charAt(0).toUpperCase() + w.slice(1));
+        });
+        flush();
+      });
+      const keys = Object.keys(cnt).filter((k) => cnt[k] >= 2);
+      if (!keys.length) return { name: '', n: 0 };
+      keys.sort((a, b) => (b.split(' ').length - a.split(' ').length) || (cnt[b] - cnt[a]));
+      const best = keys.find((k) => cnt[k] >= Math.max(2, Math.ceil(cnt[keys.slice().sort((a, b) => cnt[b] - cnt[a])[0]] * 0.4))) || keys[0];
+      return { name: form[best], n: cnt[best] };
+    }
+    // จับคู่กับชื่องานที่เคยใช้ เพื่อให้สะกดเหมือนเดิมทุกครั้ง
+    function preSnapKnown(name, known) {
+      if (!name || !known || !known.length) return name;
+      const norm = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+      const a = norm(name).split(' ');
+      let best = null, bs = 0;
+      known.forEach((k) => {
+        const b = norm(k).split(' '); if (!b[0]) return;
+        let hit = 0; a.forEach((w) => { if (b.some((x) => x === w || (w.length >= 4 && preEd1(x, w)))) hit++; });
+        const s = hit / Math.max(a.length, b.length);
+        if (s > bs) { bs = s; best = k; }
+      });
+      return bs >= 0.75 ? best : name;
+    }
+    // passes = [{ lines: [{ t, c }] }, …] จากการอ่านหลายแบบ
+    function preParseMulti(passes, known) {
+      const all = []; passes.forEach((p) => p.lines.forEach((l) => all.push(l.t)));
+      const text = all.join('\n');
+      const isPick = /PICK\s*L[I1l]ST|Part\s*(Code|Name)|LINE\s*:|ใบร้องขอ/i.test(text);
+      const isIssue = /ISSUE\s*MATER|[I1l]MC\s?\d{5}|ใบเบิกวัตถุดิบ/i.test(text);
+      const type = isIssue ? 'issue' : isPick ? 'pick' : '';
+      const un = [];
+      // เลขที่ใบเบิก IMC + 7 หลัก
+      const imc = []; let m;
+      const reI = /(?:^|[^A-Za-z])[I1l|!iT]?\s?M\s?[C(cG€]\s?([0-9OoQDIl|SBGZ]{7})(?![0-9A-Za-z])/g;
+      while ((m = reI.exec(text))) { const d = preDig(m[1]); if (/^\d{7}$/.test(d)) imc.push(d); }
+      // เลขที่เอกสารใบร้องขอ เช่น L1-2611010
+      const doc = []; const reD = /\b([A-Z])\s?([0-9Il|])\s?[-–]\s?([0-9OoQDIl|SBGZ]{7})(?![0-9A-Za-z])/g;
+      while ((m = reD.exec(text))) { const d = preDig(m[3]); if (/^\d{7}$/.test(d) && m[1] !== 'M') doc.push(m[1] + preDig(m[2]) + '-' + d); }
+      // MO: JK + 7 หลัก (J มักถูกอ่านเป็น 3 4 s I N)
+      const mo = []; const reM = /(?:^|[^A-Za-z0-9])[J3s4lI1|jNT]\s?[K]\s?-?\s?([0-9OoQDIl|SBGZ]{7})(?![0-9A-Za-z])/g;
+      while ((m = reM.exec(text))) { const d = preDig(m[1]); if (/^\d{7}$/.test(d)) mo.push(d); }
+      const vI = preVoteDigits(imc), vM = preVoteDigits(mo);
+      const dv = preTally(doc.map((d) => d.slice(0, 3))); const vD = preVoteDigits(doc.filter((d) => !dv.length || d.slice(0, 3) === dv[0].v).map((d) => d.slice(3)));
+      const bills = [];
+      if (vI) bills.push('IMC' + vI.v); else if (type !== 'issue' && vD) bills.push(dv[0].v + vD.v);
+      if (!bills.length || (vI ? !vI.sure : !(vD && vD.sure))) un.push('bill_number');
+      let moV = vM ? 'JK' + vM.v : null;
+      if (moV) { const yy = Number(moV.slice(2, 4)), mm = Number(moV.slice(4, 6)), now = new Date().getFullYear() % 100; if (Math.abs(yy - now) > 1 || mm < 1 || mm > 12) un.push('mo_number'); }
+      if (!vM || !vM.sure) un.push('mo_number');
+      // เบอร์งาน: #02, (M) 02, 2.4g 02 (ไม่เอาช่วง 01-12)
+      const nums = [];
+      all.forEach((l) => {
+        let q; const r1 = /#\s?(\d{1,3})(?![\d\-–])/g; while ((q = r1.exec(l))) nums.push(q[1]);
+        const r2 = /\(\s?[A-Za-z]{1,2}\s?\)?\s*\(?\s*(\d{2})(?:\d|\b)(?![\-–]\d)/g; if (/\bp\s?r\b|PR\]/i.test(l)) while ((q = r2.exec(l))) nums.push(q[1]);
+        const r3 = /\d[.,]\d\s?[g9]\s+(\d{2})(?![\d\-–])/g; while ((q = r3.exec(l))) nums.push(q[1]);
+      });
+      const tn = preTally(nums.map((x) => x.length === 1 ? '0' + x : x));
+      const jobNum = tn.length ? tn[0].v : '';
+      // ชื่องาน
+      const itemLines = all.filter((l) => !/ISSUE|PICK|LINE\s*:|\bp\s?r\b/i.test(l));
+      const jn = preJobName(itemLines);
+      let base = preSnapKnown(jn.name, known);
+      const job = base ? base + (jobNum ? ' #' + jobNum : '') : '';
+      if (!base || jn.n < 3 || !jobNum || (tn[1] && tn[1].n >= tn[0].n)) un.push('job_name');
+      // ยอด: เลขที่มีทศนิยม 2 ตำแหน่ง (Plan / จำนวนในใบร้องขอ) ไม่ใช่ 4 ตำแหน่งของรายการ
+      const qs = [];
+      all.forEach((l) => {
+        let q; const r = /(\d{1,3}(?:[,.]\d{3})+|\d{3,6})[.,](\d{2})(?![\d])/g;
+        while ((q = r.exec(l))) { const v = Number(q[1].replace(/[,.]/g, '')); if (v > 0) qs.push({ v, plan: /plan/i.test(l) }); }
+      });
+      let qty = null;
+      const planQ = preTally(qs.filter((x) => x.plan).map((x) => x.v));
+      if (planQ.length) qty = Number(planQ[0].v);
+      else if (qs.length) {
+        if (type === 'pick') qty = Math.min.apply(null, qs.map((x) => x.v));
+        else qty = Number(preTally(qs.map((x) => x.v))[0].v);
+        un.push('plan_qty');
+      } else un.push('plan_qty');
+      return {
+        is_issue_material_form: !!(type || bills.length || moV), form_type: type,
+        bill_numbers: bills, mo_number: moV, job_name: job || null, job_base: base || '', job_num: jobNum,
+        job_name_derived: false, plan_qty: qty, plan_unit: 'pcs', uncertain_fields: Array.from(new Set(un)),
+      };
+    }
     // แปลงข้อความ OCR → โครงเดียวกับที่ preNorm ใช้ (bill_numbers / mo_number / job_name / plan_qty / plan_unit)
     function preParseOcr(data) {
       const text = String(data.text || ''), lines = (data.lines || []).map((l) => ({ t: String(l.text || '').replace(/\s+/g, ' ').trim(), c: Number(l.confidence) || 0 })).filter((l) => l.t);
@@ -7635,38 +7800,58 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       return d;
     }
     const preWait = (p, ms, code) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(code)), ms))]);
+    function preRot(c, deg) {
+      const r = document.createElement('canvas'); const t = deg % 180 !== 0; r.width = t ? c.height : c.width; r.height = t ? c.width : c.height;
+      const x = r.getContext('2d'); x.translate(r.width / 2, r.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return r;
+    }
+    function preKnownJobs() { try { const sv = pjLoad(); return sv.map((x) => x.n).concat(pjRecent(sv)); } catch (e) { return []; } }
     async function preOCR(bm, onProg) {
       onProg && onProg('กำลังโหลดตัวอ่านครั้งแรก… (ครั้งแรกโหลดข้อมูลประมาณ 15 MB หลังจากนั้นจะเร็วขึ้น)');
       await preLoadTess();
-      const logger = (m) => { if (!onProg || !m) return; if (/loading|initializ/i.test(m.status || '')) onProg('กำลังเตรียมตัวอ่าน…'); else if (m.status === 'recognizing text') onProg('กำลังอ่านข้อความ… ' + Math.round((m.progress || 0) * 100) + '%'); };
       if (!preTess) {
         let lastErr = null;
         for (const lp of ['https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int', null]) {
-          try { preTess = await preWait(window.Tesseract.createWorker('eng', 1, Object.assign({ logger: logger }, lp ? { langPath: lp } : {})), 90000, 'ocr_lib_load'); break; }
+          try { preTess = await preWait(window.Tesseract.createWorker('eng', 1, lp ? { langPath: lp } : {}), 90000, 'ocr_lib_load'); break; }
           catch (e) { lastErr = e; preTess = null; }
         }
         if (!preTess) throw lastErr || new Error('ocr_lib_load');
         await preTess.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' });
       }
-      const run = async (canvas, psm) => { await preTess.setParameters({ tessedit_pageseg_mode: String(psm) }); return preExtract(await preWait(preTess.recognize(canvas, {}, { text: true, blocks: true }), 150000, 'ocr_timeout')); };
-      const a = preParseOcr(await run(preOcrCanvas(bm, 2400, false), 3));
-      const miss = (x) => !x.bill_numbers.length || !x.mo_number || !x.job_name || x.plan_qty == null;
-      if (!miss(a)) return preNorm(a);
-      // อ่านรอบสอง: ภาพขาวดำคมชัด + โหมดข้อความกระจาย แล้วเติมเฉพาะช่องที่รอบแรกอ่านไม่ได้
-      onProg && onProg('อ่านรอบสอง (ละเอียดขึ้น)…');
-      let b = null; try { b = preParseOcr(await run(preOcrCanvas(bm, 3000, true), 11)); } catch (e) { b = null; }
+      const run = async (canvas, psm) => {
+        await preTess.setParameters({ tessedit_pageseg_mode: String(psm) });
+        const d = preExtract(await preWait(preTess.recognize(canvas, {}, { text: true, blocks: true }), 150000, 'ocr_timeout'));
+        return { lines: (d.lines || []).map((l) => ({ t: String(l.text || '').replace(/\s+/g, ' ').trim(), c: Number(l.confidence) || 0 })).filter((l) => l.t) };
+      };
+      // อ่านหลายแบบแล้วโหวต: แบบคอลัมน์ (psm 4) แบบบล็อกเดียว (psm 6) แล้วค่อยเพิ่มแบบขาวดำถ้ายังไม่ชัวร์
+      const known = preKnownJobs();
+      let gray = preOcrCanvas(bm, 2600, false);
+      const passes = [];
+      const plan = [['แบบตาราง', 4], ['แบบทั้งแผ่น', 6]];
+      for (let k = 0; k < plan.length; k++) {
+        onProg && onProg('กำลังอ่านรอบ ' + (k + 1) + ' (' + plan[k][0] + ')…');
+        passes.push(await run(gray, plan[k][1]));
+        if (k === 0) {
+          const r0 = preParseMulti(passes, known);
+          if (!r0.form_type && !r0.bill_numbers.length && !r0.mo_number) { // ถ่ายรูปตะแคง → หมุนแล้วลองใหม่
+            for (const deg of [90, 270, 180]) {
+              onProg && onProg('รูปน่าจะตะแคง กำลังหมุนแล้วอ่านใหม่…');
+              const g2 = preRot(gray, deg), t = await run(g2, 4), r2 = preParseMulti([t], known);
+              if (r2.form_type || r2.bill_numbers.length || r2.mo_number) { gray = g2; passes[0] = t; bm = preRot(bm instanceof HTMLCanvasElement ? bm : (() => { const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); return c; })(), deg); break; }
+            }
+          }
+        }
+      }
+      let r = preParseMulti(passes, known);
+      if (r.uncertain_fields.length) {
+        onProg && onProg('อ่านรอบ 3 (ขาวดำ ละเอียดขึ้น)…');
+        try { passes.push(await run(preOcrCanvas(bm, 3000, true), 4)); r = preParseMulti(passes, known); } catch (e) {}
+      }
+      if (r.uncertain_fields.length > 1) {
+        onProg && onProg('อ่านรอบ 4 (ตัวอักษรกระจาย)…');
+        try { passes.push(await run(preOcrCanvas(bm, 3000, true), 11)); r = preParseMulti(passes, known); } catch (e) {}
+      }
       try { await preTess.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e) {}
-      if (!b) return preNorm(a);
-      const m = Object.assign({}, a), ua = new Set(a.uncertain_fields), ub = new Set(b.uncertain_fields), un = new Set();
-      const use = (k, ok, fromB) => { if ((fromB ? ub : ua).has(k) || !ok) un.add(k); };
-      let bf = false, mf = false, jf = false, qf = false;
-      if (!a.bill_numbers.length && b.bill_numbers.length) { m.bill_numbers = b.bill_numbers; bf = true; }
-      if (!a.mo_number && b.mo_number) { m.mo_number = b.mo_number; mf = true; }
-      if (!a.job_name && b.job_name) { m.job_name = b.job_name; m.job_name_derived = b.job_name_derived; jf = true; }
-      if (a.plan_qty == null && b.plan_qty != null) { m.plan_qty = b.plan_qty; m.plan_unit = b.plan_unit; qf = true; }
-      use('bill_number', m.bill_numbers.length, bf); use('mo_number', m.mo_number, mf); use('job_name', m.job_name, jf); use('plan_qty', m.plan_qty != null, qf);
-      m.uncertain_fields = Array.from(un);
-      return preNorm(m);
+      return preNorm(r);
     }
     // ส่งรูปให้ฟังก์ชันในฐานข้อมูล (scan_start) แล้วรอผล (scan_result): ไม่ต้องใช้ Edge Function
     async function preAI(b64) {
@@ -7704,6 +7889,16 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       return 'อ่านรูปไม่สำเร็จ' + (c ? ' (' + c.slice(0, 80) + ')' : '') + ' ลองถ่ายใหม่ให้ชัด/ตรง หรือกรอกเอง';
     }
     function preMark(id, cls) { const e = document.getElementById(id); if (e) { e.classList.remove('aiok', 'aiwarn'); e.classList.add(cls); } }
+    // ผลการอ่าน แสดงเป็น "สลิปกระดาษต่อเนื่อง" สีแต่ละช่องตรงกับที่วงบนใบจริง (แดง=เลขที่ ส้ม=MO เขียว=ชื่องาน น้ำเงิน=เบอร์)
+    function preSlipH(d, un) {
+      const sp = splitJob(d.job_name || ''), row = (cls, k, lab, v) => '<div class="sl-r ' + cls + (un.has(k) || !v ? ' q' : '') + '"><span>' + lab + '</span><b>' + (v ? esc(String(v)) : 'ไม่พบ') + '</b></div>';
+      return '<div class="pslip" role="group" aria-label="ผลการอ่าน"><div class="sl-h">' + (d.form_type === 'pick' ? 'ใบร้องขอ PICK LIST' : 'ใบเบิก ISSUE MATERIAL') + '<em>' + (un.size ? 'ตรวจช่องที่มีขีดเหลือง' : 'อ่านครบ') + '</em></div>' +
+        row('c-imc', 'bill_number', d.form_type === 'pick' ? 'เลขที่เอกสาร' : 'เลขที่', (d.bill_numbers || []).join(', ').toUpperCase()) +
+        row('c-mo', 'mo_number', 'M/O', String(d.mo_number || '').toUpperCase()) +
+        row('c-job', 'job_name', 'ชื่องาน', sp.base) +
+        row('c-num', 'job_name', 'เบอร์', sp.num ? '#' + sp.num : '') +
+        row('c-qty', 'plan_qty', d.form_type === 'pick' ? 'จำนวน' : 'Plan', d.plan_qty != null ? Number(d.plan_qty).toLocaleString('th-TH') + ' ' + (d.unit === 'g' ? 'กรัม' : 'ชิ้น') : '') + '</div>';
+    }
     async function preScan(file) {
       const msg = document.getElementById('sb-p-scan'); if (!file || !msg || preScanBusy) return;
       if (!/^image\//.test(file.type || 'image/jpeg')) { msg.className = 'scanmsg bad'; msg.textContent = 'ไฟล์นี้ไม่ใช่รูปภาพ'; return; }
@@ -7715,7 +7910,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
         let d;
         try { d = PRE_SCAN_MODE === 'cloud' ? await preAI(img.b64) : await preOCR(img.bm, (t) => { msg.className = 'scanmsg'; msg.textContent = t; }); }
         catch (e) { msg.className = 'scanmsg bad'; msg.textContent = '' + (PRE_SCAN_MODE === 'cloud' ? preErrText(e) : preOcrErrText(e)); return; }
-        if (!d.is_form) { msg.className = 'scanmsg bad'; msg.textContent = 'รูปนี้ไม่ใช่ใบเบิกวัตถุดิบ หรืออ่านไม่ออก ถ่ายให้เห็นทั้งแผ่นแล้วลองใหม่'; return; }
+        if (!d.is_form) { msg.className = 'scanmsg bad'; msg.textContent = 'รูปนี้ไม่ใช่ใบเบิกหรือใบร้องขอ หรืออ่านไม่ออก ถ่ายให้เห็นทั้งแผ่นแล้วลองใหม่'; return; }
         const un = new Set(d.uncertain_fields || []), notes = [], g = (i) => document.getElementById(i);
         let bills = (d.bill_numbers || []).map((x) => String(x).toLowerCase());
         if (bar) { const b = bar.toLowerCase(); if (bills.length && !bills.includes(b)) notes.push('บาร์โค้ดอ่านได้ ' + bar + ' แต่ AI อ่านเลขได้ ' + bills.join(', ').toUpperCase() + ' ใช้ค่าจากบาร์โค้ด'); bills = [b].concat(bills.filter((x) => x !== b && bills.length > 1)); un.delete('bill_number'); }
@@ -7723,6 +7918,8 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
         fill('sb-p-no', bills.join(', '), 'bill_number');
         fill('sb-p-mo', d.mo_number ? String(d.mo_number).toLowerCase() : '', 'mo_number');
         fill('sb-p-job', d.job_name, 'job_name');
+        if (d.job_name) { const sp = splitJob(d.job_name); preBase = sp.base; preNum = sp.num; pjPaint(); }
+        if (d.form_type === 'pick') notes.push('รูปนี้เป็นใบร้องขอ (PICK LIST): ใช้เลขที่เอกสารแทนเลขใบเบิก และยอดงานเป็นจำนวนน้อยสุดในตาราง ตรวจอีกครั้ง');
         let qty = d.plan_qty, u = String(d.unit || '').toLowerCase();
         if (/^kg|กก/.test(u) && qty) { qty = Math.round(qty * 1000); u = 'g'; }
         setPreUnit(/^g|กรัม/.test(u) ? 'g' : 'pcs', true);
@@ -7733,7 +7930,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
         const bad = Array.from(un).map((k) => names[k]).filter(Boolean);
         if (bad.length) notes.push('ช่องสีเหลือง (' + bad.join(', ') + ') อ่านไม่ชัวร์หรืออ่านไม่ได้ ตรวจ/กรอกเอง');
         msg.className = 'scanmsg ' + (bad.length ? 'warn' : 'ok');
-        msg.innerHTML = (bad.length ? 'อ่านได้บางส่วน' : 'อ่านแล้ว: ตรวจให้ตรงกับกระดาษก่อนกดยืนยัน') + (notes.length ? '<br>' + notes.map(esc).join('<br>') : '') + '<br><span style="opacity:.8">ยังต้องเลือกบริษัทและส่วนงานเอง (ไม่อยู่ในรูป)</span>';
+        msg.innerHTML = preSlipH(d, un) + (bad.length ? 'อ่านได้บางส่วน' : 'อ่านแล้ว: ตรวจให้ตรงกับกระดาษก่อนกดยืนยัน') + (notes.length ? '<br>' + notes.map(esc).join('<br>') : '') + '<br><span style="opacity:.8">ยังต้องเลือกบริษัทและส่วนงานเอง (ไม่อยู่ในรูป)</span>';
         dt.scrollTop = 0;
       } catch (e) {
         msg.className = 'scanmsg bad'; msg.textContent = 'ประมวลผลรูปไม่สำเร็จ: ' + String((e && e.message) || e);
@@ -7751,7 +7948,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       dt.innerHTML = '<div class="w"><div class="hd"><b><i class=ji-plus aria-hidden=true></i> ลงใบเบิกล่วงหน้า</b><button data-x="1">ปิด</button></div>' +
         '<div class="m">ใส่ข้อมูลเบื้องต้นก่อน ผู้จัดค่อยมากดจัดบิลแล้วใส่รายละเอียดทีหลัง</div>' +
         '<div class="scan"><div class="scanbtns"><button type="button" data-a="pre-photo"><i class=ji-camera aria-hidden=true></i> ถ่ายรูปใบเบิก</button><button type="button" data-a="pre-pick"><i class=ji-image aria-hidden=true></i> เลือกรูป</button></div>' +
-        '<div id="sb-p-scan" class="scanmsg">ถ่ายใบเบิกวัตถุดิบให้เห็นทั้งแผ่น แล้วระบบจะกรอก เลขใบเบิก · MO · ชื่องาน · ยอดงาน ให้ (ฟรี อ่านในเครื่อง: ตรวจก่อนกดยืนยัน)</div>' +
+        '<div id="sb-p-scan" class="scanmsg">ถ่ายใบเบิก หรือใบร้องขอ (PICK LIST) ให้เห็นทั้งแผ่น แล้วระบบจะกรอกเลขใบเบิก, MO, ชื่องานกับเบอร์ และยอดงานให้ (ฟรี อ่านในเครื่อง: ตรวจก่อนกดยืนยัน)</div>' +
         '<input id="sb-p-cam" type="file" accept="image/*" capture="environment" hidden><input id="sb-p-pic" type="file" accept="image/*" hidden></div>' +
         '<label class="m">เลขที่ใบเบิก (หลายใบคั่นด้วย , ต้องเป็นงานเดียวกัน)</label><input id="sb-p-no" style="' + inp + '" placeholder="imc2610012" autocapitalize="off" autocorrect="off">' +
         '<label class="m">MO</label><input id="sb-p-mo" style="' + inp + '" placeholder="jk2603172" autocapitalize="off" autocorrect="off">' +
@@ -8016,6 +8213,17 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
     let tdMode = adapter.getItem('jkos_sb_view') !== 'list', tdOpen = {}, tdDoneOpen = false;
     const tdDone = (r) => { const k = eff(r); return k === 'packed' || k === 'ready'; };
     const TD_ORD = { overdue: 0, packing: 1, pending: 2, postponed: 3 };
+    // แถบลัง: รายการแรกที่มี "ลังเต็ม" → กี่ลังเต็ม + เศษ (ข้อมูลจริงจากรายละเอียดบิล)
+    function stackH(r) {
+      const its = (r.detail && Array.isArray(r.detail.items)) ? r.detail.items : [];
+      const it = its.find((x) => Number(x.boxCapacity) > 0 && Number(x.totalPcs) > 0); if (!it) return '';
+      const cap = Number(it.boxCapacity), q = Number(it.totalPcs), full = Math.floor(q / cap), rem = q % cap, show = Math.min(full, 10);
+      let b = ''; for (let i = 0; i < show; i++) b += '<i></i>';
+      if (full > show) b += '<em>+' + (full - show) + '</em>';
+      if (rem) b += '<i class="p" style="width:' + Math.max(3, Math.round(9 * rem / cap)) + 'px"></i>';
+      const lbl = (full ? full + ' ลัง' : '') + (full && rem ? ' + ' : '') + (rem ? 'เศษ ' + rem.toLocaleString('th-TH') : '');
+      return '<span class="tdstk" title="' + esc(it.label || '') + ' ลังละ ' + cap.toLocaleString('th-TH') + '"><span aria-hidden="true">' + b + '</span>' + esc(it.label ? it.label + ' ' : '') + lbl + '</span>';
+    }
     function tdCard(r, o) {
       const k = eff(r), c = ST[k], id = esc(r.bill_id), open = !!tdOpen[r.bill_id];
       const rs = r.status, full = Number(r.item_count || 0) > 0;
@@ -8030,7 +8238,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       const nofull = !(Number(r.item_count || 0) > 0) && !o.guest ? '<em class="nf"><i class=ji-file aria-hidden=true></i> รอรายละเอียด</em>' : '';
       return '<article class="tdc' + (open ? ' open' : '') + (tdDone(r) ? ' dn' : '') + '" style="--c:' + c[1] + '">' +
         '<button type="button" class="tdb" data-a="tdx" data-id="' + id + '" aria-expanded="' + open + '"><span class="tdt">' + esc(r.job_name) + '</span><span class="tdpill">' + SI[k] + ' ' + c[0] + subSt + '</span>' +
-        '<span class="tdm"><em class="mo">MO ' + esc(r.mo_number) + '</em><em>บิล ' + esc(r.bill_number) + '</em>' + qty + carry + nofull + '</span></button>' +
+        '<span class="tdm"><em class="mo">MO ' + esc(r.mo_number) + '</em><em>บิล ' + esc(r.bill_number) + '</em>' + qty + carry + nofull + '</span>' + stackH(r) + '</button>' +
         (can1 ? '<div class="tda"><button type="button" class="tdn" data-a="' + (nxt[2] || 'set') + '" data-id="' + id + '" data-s="' + nxt[0] + '">' + nxt[1] + '</button></div>' : '') +
         (open ? '<div class="tdx">' + billH(r, o.mk(r, k)) + '</div>' : '') + '</article>';
     }
@@ -15396,5 +15604,130 @@ html body .ux-qa-grid .jn-qa .ux-qa-ic svg{display:block!important;width:26px;he
 html body .header-logo::after{display:none!important}
 html body .header-logo.jy-on{box-shadow:none!important}
 </style>
+<style id="jk-floor">
+/* ===== ธีม "พื้นโกดัง" (แบบ B) · เลเยอร์ท้ายสุด ไม่ลบของเดิม =====
+   ตัวอักษรไทยแบบมีหัว อ่านง่ายในโกดัง, เขียวเข้มเป็นสีหลักสีเดียว, การ์ดมุมมน ขอบบาง, ปุ่มใหญ่ */
+html[data-theme="floor"]{--font-sans:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Noto Sans Thai',system-ui,sans-serif;--radius:14px;--radius-lg:16px;--line:#D5E0DA;--jx-hot:#17483A;--jx-ink:#FFFFFF;--jx-edge:#0E3027}
+html[data-theme="floor"][data-current-page]{--hot:#17483A!important;--hot-ink:#FFFFFF!important}
+html[data-theme="floor"] body{font-family:var(--font-sans);background:var(--bg)}
+html[data-theme="floor"] ::selection{background:#BFE0CF;color:#0B1F19}
+/* หัวหน้า: สะอาด ไม่มีลายแถบเหลืองดำ */
+html[data-theme="floor"] body .main-header::after,html[data-theme="floor"] body .page-title::after{display:none!important}
+html[data-theme="floor"] body .main-header{background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+html[data-theme="floor"] body .page-title{letter-spacing:0;line-height:1.35}
+/* ช่องค้นหาหลัก = ช่องสแกน/พิมพ์ สีเขียวใหญ่ (ลายเซ็นของแบบ B) */
+html[data-theme="floor"] body .cmdk-trigger{background:#17483A!important;color:#fff!important;border:0!important;border-radius:16px!important;min-height:52px!important;font-size:16px!important;box-shadow:0 6px 16px -8px rgba(23,72,58,.6)!important}
+html[data-theme="floor"] body .cmdk-trigger *{color:#fff!important;opacity:1}
+html[data-theme="floor"] body .cmdk-trigger kbd{background:rgba(255,255,255,.16)!important;border-color:transparent!important}
+/* การ์ด: ขอบบาง มุมมน เงาเบามาก */
+html[data-theme="floor"] body :is(.card,.stat-card,.ux-qa){border-radius:16px!important;border:1px solid var(--border)!important;box-shadow:0 1px 0 rgba(20,32,27,.04)!important;background-color:#fff}
+html[data-theme="floor"] body .ux-qa-grid .ux-qa .ux-qa-ic{border-radius:14px!important}
+html[data-theme="floor"] body .ux-qa-grid .ux-qa.primary{background-color:#17483A!important;border-color:#17483A!important;color:#fff!important}
+html[data-theme="floor"] body .ux-qa-grid .ux-qa.primary :is(b,small,span){color:#fff!important}
+/* ปุ่มหลัก: เขียวทึบ ใหญ่ กดแล้วยุบนิด */
+html[data-theme="floor"] body :is(.btn-primary,button.btn-primary){background:#17483A!important;color:#fff!important;border-color:#17483A!important;border-radius:14px!important;min-height:48px}
+html[data-theme="floor"] body :is(.btn,.btn-primary,.chip,.ux-qa,.mobile-nav-btn,.nav-btn,.cmdk-trigger){transition:transform .12s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease!important}
+html[data-theme="floor"] body :is(.btn,.btn-primary,.chip,.ux-qa,.cmdk-trigger):active{transform:scale(.97)!important}
+/* ช่องกรอก */
+html[data-theme="floor"] body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:12px}
+/* แถบล่างมือถือ: ขาว ขอบบาง ปุ่มที่เลือกเป็นเม็ดเขียว */
+html[data-theme="floor"] body .mobile-nav{background:rgba(255,255,255,.96)!important;border-top:1px solid var(--border)!important;box-shadow:0 -6px 20px -14px rgba(20,32,27,.35)!important}
+html[data-theme="floor"] body .mobile-nav-btn.active .mobile-nav-icon,html[data-theme="floor"] body .mobile-nav-btn[aria-current="page"] .mobile-nav-icon{background:#DDEDE5!important;color:#17483A!important}
+html[data-theme="floor"] body .mobile-nav-btn.active,html[data-theme="floor"] body .mobile-nav-btn[aria-current="page"]{color:#17483A!important}
+/* เมนูซ้ายบน PC */
+html[data-theme="floor"] body .sidebar{background:#0F2E25!important}
+html[data-theme="floor"] body .nav-btn.active{background:#DDEDE5!important;color:#0F2E25!important}
+/* หน้าสถานะจัดของ / ใบเบิกล่วงหน้า / โน๊ต */
+html[data-theme="floor"] body :is(#sb-ov,#sb-dt){--sb-brand:#17483A;--sb-brandtxt:#17604B;--sb-bg:#EEF3F0;--sb-card:#FFFFFF;--sb-line:#D5E0DA;--sb-line2:#A9BDB2;--sb-ink:#14201B;--sb-soft:#4F5E57;font-family:var(--font-sans)}
+html[data-theme="floor"] body #sb-ov .hdr::after{background:#17483A!important}
+html[data-theme="floor"] body #sb-ov .tdc{border-radius:16px}
+html[data-theme="floor"] body #sb-ov .tdn{border-radius:12px;min-height:48px}
+html[data-theme="floor"] body #jn-ov{--bg:#EEF3F0}
+
+/* แถบล่าง: สีตัวอักษรให้อ่านได้บนพื้นขาว */
+html[data-theme="floor"] body .mobile-nav-btn{color:#4F5E57!important}
+html[data-theme="floor"] body .mobile-nav-btn .mobile-nav-icon{color:inherit}
+html[data-theme="floor"] body .mobile-nav-btn:active{color:#17483A!important}
+/* PC: เมนูที่เลือกอ่านได้ทุกบรรทัด */
+html[data-theme="floor"] body .nav-btn.active,html[data-theme="floor"] body .nav-btn.active *{color:#0F2E25!important}
+html[data-theme="floor"] body .nav-btn.active::after{color:#2F4A3F!important;opacity:1!important}
+html[data-theme="floor"] body .brand-logo-chip::before{display:none!important}
+/* การ์ดตัวเลข: ตัดแสงสีมุมการ์ด */
+html[data-theme="floor"] body .stat-card,html[data-theme="floor"] body .stat-card::before,html[data-theme="floor"] body .stat-card::after{background-image:none!important}
+/* โลโก้: พื้นขาว ขอบบาง ไม่ย้อมสี */
+html[data-theme="floor"] body :is(.header-logo,.brand-logo-chip){background:#fff!important;border:1px solid var(--border)!important;box-shadow:none!important;filter:none!important}
+/* แบบ B ตัดแถบ "ลำดับงาน 1-5" ที่ซ้ำกับเมนู (ธีมอื่นยังมี) */
+html[data-theme="floor"] body #jx-flow{display:none!important}
+/* หน้าสถานะ: แท็บที่เลือกเป็นเขียว */
+html[data-theme="floor"] body #sb-ov .a1tabs button.on{background:#17483A!important;color:#fff!important}
+html[data-theme="floor"] body #sb-ov .chip.on,html[data-theme="floor"] body #sb-ov .vtog button.on{background:#17483A!important;border-color:#17483A!important;color:#fff!important}
+html[data-theme="floor"] body #sb-fab{background:#17483A!important}
+
+html[data-theme="floor"] body .bento-card::after{display:none!important}
+html[data-theme="floor"] body .bento-bar-fill{background:#17483A!important}
+html[data-theme="floor"] body #sb-ov .tdm em.mo{font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+
+/* แถบลัง (ทุกธีม) */
+#sb-ov .tdstk{grid-column:1/-1;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--sb-soft);margin-top:2px}
+#sb-ov .tdstk>span{display:inline-flex;align-items:center;gap:2px}
+#sb-ov .tdstk i{display:block;width:9px;height:9px;border-radius:2px;background:var(--sb-ink)}
+#sb-ov .tdstk i.p{background:var(--sb-line2)}
+#sb-ov .tdstk em{font-style:normal;font-size:11px;margin:0 2px}
+
+/* ===== ลูกเล่นตอนเลื่อน (ทุกธีม) ===== */
+/* แถบหัวเล็กโผล่เมื่อเลื่อนพ้นหัวหน้า */
+#jk-topbar{position:fixed;left:0;right:0;top:0;z-index:80;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--surface,#fff) 94%,transparent);border-bottom:1px solid var(--border,#ddd);color:var(--ink,#222);transform:translateY(-110%);transition:transform .22s cubic-bezier(.2,.8,.2,1);font-weight:700;font-size:16px;pointer-events:none}
+html.jk-scrolled #jk-topbar{transform:none;pointer-events:auto}
+#jk-topbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jk-topbar button{min-width:44px;min-height:40px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer}
+@media (min-width:901px){#jk-topbar{left:var(--jk-side,0px)}}
+/* แถบล่างหลบตอนเลื่อนลง โผล่ตอนเลื่อนขึ้น */
+@media (max-width:900px){body .mobile-nav,body .mobile-nav-btn[data-page="a1"]{transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease!important}html.jk-navhide body .mobile-nav{transform:translateY(calc(100% + 24px))!important}html.jk-navhide body .mobile-nav-btn[data-page="a1"]{transform:translateY(160px)!important;opacity:0}}
+/* ปุ่มกลับขึ้นบน */
+#jk-totop{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:79;width:48px;height:48px;border-radius:16px;border:1px solid var(--border,#ddd);background:var(--surface,#fff);color:var(--ink,#222);box-shadow:0 8px 20px -10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s ease,transform .2s ease;cursor:pointer}
+html.jk-deep #jk-totop{opacity:1;transform:none;pointer-events:auto}
+html.jk-navhide #jk-totop{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@media (min-width:901px){#jk-totop{bottom:24px}}
+html.jk-lock #jk-totop,html.jk-lock #jk-topbar{display:none}
+/* การ์ดค่อยๆ เข้ามาเมื่อเลื่อนถึง (ใช้ความสามารถเลื่อนของเบราว์เซอร์ ไม่กินเครื่อง) */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    @keyframes jkRise{from{opacity:.0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+    :is(.ux-qa-grid .ux-qa,.stat-card,.card,#sb-ov .tdc,#sb-ov .bill,#jn-ov .jc){animation:jkRise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+  }
+}
+@media print{#jk-topbar,#jk-totop{display:none!important}}
+</style>
+<script id="jk-scroll-js">
+(function(){try{
+  var d=document.documentElement,lastY=0,ticking=false,bar,top;
+  function mk(){
+    if(document.getElementById('jk-topbar'))return;
+    bar=document.createElement('div');bar.id='jk-topbar';bar.setAttribute('aria-hidden','true');
+    bar.innerHTML='<b></b><button type="button" data-jk="search" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>ค้นหา</button>';
+    bar.addEventListener('click',function(e){if(e.target.closest('[data-jk=search]')){var c=document.getElementById('cmdk-trigger');if(c)c.click();}});
+    top=document.createElement('button');top.id='jk-totop';top.type='button';top.setAttribute('aria-label','กลับขึ้นบนสุด');
+    top.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
+    top.addEventListener('click',function(){var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});
+    document.body.appendChild(bar);document.body.appendChild(top);
+    var sb=document.querySelector('.sidebar');if(sb)d.style.setProperty('--jk-side',sb.getBoundingClientRect().width+'px');
+  }
+  function title(){var h=document.getElementById('header-title');return h?h.textContent.trim():'JKOS';}
+  function upd(){
+    ticking=false;var y=window.scrollY||0,hdr=document.querySelector('.main-header'),hb=hdr?hdr.getBoundingClientRect().bottom+y:120;
+    var past=y>hb-8;
+    if(past!==d.classList.contains('jk-scrolled')){d.classList.toggle('jk-scrolled',past);if(past&&bar){bar.querySelector('b').textContent=title();bar.setAttribute('aria-hidden','false');}else if(bar)bar.setAttribute('aria-hidden','true');}
+    d.classList.toggle('jk-deep',y>700);
+    var dy=y-lastY,focused=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if(y<80||focused||(window.innerHeight+y)>=document.documentElement.scrollHeight-4)d.classList.remove('jk-navhide');
+    else if(dy>6)d.classList.add('jk-navhide');else if(dy<-6)d.classList.remove('jk-navhide');
+    lastY=y;
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(upd);}}
+  function boot(){mk();upd();window.addEventListener('scroll',onScroll,{passive:true});
+    new MutationObserver(function(){d.classList.remove('jk-navhide');window.setTimeout(upd,50);}).observe(d,{attributes:true,attributeFilter:['data-current-page']});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+}catch(e){}})();
+</script>
 </body>
 </html>
