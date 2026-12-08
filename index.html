@@ -996,6 +996,8 @@ html[data-theme^="warehouse"] .sidebar-brand-icon{
 .cp-seg button{ flex:1; min-height:40px; border:0; border-radius:999px; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; }
 .cp-seg button.on{ background:var(--brand-600,#9a4208); color:#fff; }
 .cp-chip{ display:inline-flex; align-items:center; gap:2px; }
+.cp-chip .chip.on{background:var(--brand-600,#1F3B7A);border-color:var(--brand-600,#1F3B7A);color:#fff;font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-600,#1F3B7A) 22%,transparent)}
+.cp-chip .chip.on::before{content:"";width:14px;height:14px;margin-right:4px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .cp-x{ min-width:36px; min-height:36px; border:0; border-radius:50%; background:#e23b3b; color:#fff; font-weight:800; cursor:pointer; }
 .cp-add,.cp-edit{ border-style:dashed !important; }
 .cp-edit.on{ background:var(--brand-600,#9a4208); color:#fff; }
@@ -3679,10 +3681,11 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     return out;
   }
   function cpSave(o) { cpPut(CP_KEY, JSON.stringify(o)); }
-  function cpChipsHtml(rowId) {
+  function cpChipsHtml(rowId, cur) {
+    const curK = String(cur || '').trim().toLowerCase();
     const sec = cpSec(), list = cpLoad()[sec];
     const seg = '<div class="cp-seg" role="group" aria-label="ส่วนงาน"><button type="button" data-cp-sec="refill" class="' + (sec === 'refill' ? 'on' : '') + '"><i class=ji-refresh aria-hidden=true></i> เติม</button><button type="button" data-cp-sec="pack" class="' + (sec === 'pack' ? 'on' : '') + '"><i class=ji-package aria-hidden=true></i> แพ็ค</button></div>';
-    const chips = list.map((p, i) => '<span class="cp-chip"><button type="button" class="chip" data-row="' + rowId + '" data-preset="' + escapeHtml(p) + '">' + escapeHtml(p) + '</button>' + (cpEdit ? '<button type="button" class="cp-x" data-cp-del="' + i + '" aria-label="ลบ ' + escapeHtml(p) + '"><i class=ji-x aria-hidden=true></i></button>' : '') + '</span>').join('');
+    const chips = list.map((p, i) => '<span class="cp-chip"><button type="button" class="chip' + (curK && p.trim().toLowerCase() === curK ? ' on' : '') + '" aria-pressed="' + (curK && p.trim().toLowerCase() === curK) + '" data-row="' + rowId + '" data-preset="' + escapeHtml(p) + '">' + escapeHtml(p) + '</button>' + (cpEdit ? '<button type="button" class="cp-x" data-cp-del="' + i + '" aria-label="ลบ ' + escapeHtml(p) + '"><i class=ji-x aria-hidden=true></i></button>' : '') + '</span>').join('');
     const add = cpAdding ? '<span class="cp-addbox"><input class="input cp-input" type="text" maxlength="30" placeholder="ชื่อรายการใหม่" data-cp-input="1"><button type="button" class="chip cp-ok" data-cp-ok="1">เพิ่ม</button></span>' : '<button type="button" class="chip cp-add" data-cp-new="1"><i class=ji-plus aria-hidden=true></i> เพิ่ม</button>';
     return seg + chips + add + '<button type="button" class="chip cp-edit' + (cpEdit ? ' on' : '') + '" data-cp-edit="1">' + (cpEdit ? 'เสร็จ' : 'ลบ') + '</button>';
   }
@@ -4642,7 +4645,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
 
     container.innerHTML = itemRows.map((row, idx) => {
       const isRmr = row.mode === 'rmr';
-      const chips = cpChipsHtml(row.rowId);
+      const chips = cpChipsHtml(row.rowId, row.label);
       let stockNoteHtml = '';
       const product = products.find((p) => p.id === row.stockProductId);
       if (product) {
@@ -4873,6 +4876,10 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     container.querySelectorAll('[data-remove-rmr-box]').forEach((btn) => btn.addEventListener('click', () => removeRmrBox(btn.dataset.row, btn.dataset.removeRmrBox)));
     container.querySelectorAll('[data-remove]').forEach((btn) => btn.addEventListener('click', () => { removeItemRow(btn.dataset.remove); updateSummaryLine(); }));
     container.querySelectorAll('[data-duplicate]').forEach((btn) => btn.addEventListener('click', () => duplicateItemRow(btn.dataset.duplicate)));
+    container.querySelectorAll('[data-field="label"]').forEach((inp) => inp.addEventListener('input', () => {
+      const box = inp.closest('.item-row'); if (!box) return; const v = inp.value.trim().toLowerCase();
+      box.querySelectorAll('.cp-chip .chip[data-preset]').forEach((c) => { const on = !!v && c.dataset.preset.trim().toLowerCase() === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+    }));
     container.querySelectorAll('[data-preset]').forEach((chip) => chip.addEventListener('click', () => {
       const row = itemRows.find((r) => r.rowId === chip.dataset.row);
       if (!row) return;
