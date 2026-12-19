@@ -4191,6 +4191,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
 
   function switchPage(page) {
     if (!PAGE_TITLES[page]) page = 'dashboard'; // old/removed page names (bookmarks, stale links) fall back to home
+    const pgPrev = document.documentElement.getAttribute('data-current-page');
     ['dashboard', 'wallpaper', 'entry', 'stock', 'a1', 'requisition', 'export', 'calculator', 'calcws', 'guide', 'settings', 'barcode', 'receive', 'perf'].forEach((p) => { $('page-' + p).hidden = p !== page; });
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
     document.querySelectorAll('.mobile-nav-btn[data-page]').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
@@ -4210,6 +4211,18 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     if (page === 'perf' && window.__perfOpen) window.__perfOpen();
     if (page === 'receive' && window.__rcvOpen) window.__rcvOpen();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    // เปลี่ยนหน้าแบบเลื่อน+จาง: ไปเมนูถัดไปเลื่อนมาจากขวา ย้อนกลับเลื่อนมาจากซ้าย (ไม่เล่นถ้าเครื่องตั้งลดการเคลื่อนไหว)
+    try {
+      const el = $('page-' + page);
+      if (el && pgPrev && pgPrev !== page && page !== 'a1' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        const order = ['dashboard', 'entry', 'stock', 'receive', 'requisition', 'perf', 'export', 'calculator', 'calcws', 'barcode', 'wallpaper', 'a1', 'guide', 'settings'];
+        const dir = order.indexOf(page) >= order.indexOf(pgPrev) ? 'r' : 'l';
+        el.classList.remove('jk-pg-r', 'jk-pg-l'); void el.offsetWidth; el.classList.add('jk-pg-' + dir);
+        const hd = document.querySelector('.main-header'); if (hd) { hd.classList.remove('jk-pg-hd'); void hd.offsetWidth; hd.classList.add('jk-pg-hd'); }
+        const done = () => { el.classList.remove('jk-pg-r', 'jk-pg-l'); if (hd) hd.classList.remove('jk-pg-hd'); };
+        const onEnd = (ev) => { if (ev.target === el) { el.removeEventListener('animationend', onEnd); done(); } }; el.addEventListener('animationend', onEnd); setTimeout(done, 800);
+      }
+    } catch (e) {}
   }
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchPage(b.dataset.page)));
   document.querySelectorAll('.mobile-nav-btn[data-page]').forEach((b) => b.addEventListener('click', () => switchPage(b.dataset.page)));
@@ -4619,10 +4632,12 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
       if (!m) { ['boxCapacity', 'trayCapacity', 'rmrTrayCapacity'].forEach((f) => { if (r._af[f]) { r[f] = ''; delete r._af[f]; } }); if (r._af.trayEnabled) { r.trayEnabled = false; delete r._af.trayEnabled; } return; }
       set('boxCapacity', m.box);
       if (r.mode === 'rmr') set('rmrTrayCapacity', m.tray);
-      else { set('trayCapacity', m.tray); if (m.trayOn && m.tray && !r.trayEnabled && r._af.trayCapacity) { r.trayEnabled = true; r._af.trayEnabled = 1; } }
+      else { set('trayCapacity', m.tray); if ((m.trayOn || r.mode === 'oldbalance') && m.tray && !r.trayEnabled && r._af.trayCapacity) { r.trayEnabled = true; r._af.trayEnabled = 1; } }
     });
   }
   window.__capPull = capPull;
+  // ขนาดถาดที่เคยใช้ของงาน+รายการนี้ (ใช้คิดถาดให้บิลยอดเก่าที่บันทึกไว้โดยยังไม่ได้เปิดถาด)
+  window.__capTray = (sec, job, lbl) => { const ks = sec ? [sec] : ['refill', 'pack']; for (const k of ks) { const m = capMem[capKey(k, job, lbl)]; if (m && m.tray > 0) return m.tray; } return 0; };
   function renderItemRows() {
     const container = $('item-list');
     try { smartCap(); capPull(); } catch (e) {}
@@ -5921,7 +5936,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
             '<div class="result-box b-amber small"><p class="result-label">เศษหลังตั้งลัง</p><p class="result-value small">' + formatNumber(it.remainder) + '</p></div>' +
             (it.trayCount !== null ?
               '<div class="result-box b-teal small"><p class="result-label">ถาด (' + formatNumber(it.trayCapacity) + '/ถาด)</p><p class="result-value small">' + formatNumber(it.trayCount) + ' + เศษ ' + formatNumber(it.finalRemainder) + '</p></div>'
-              : '') +
+              : (it.remainder > 0 && window.__capTray && window.__capTray(null, s.jobName, it.label) > 0 ? (function () { const tc = window.__capTray(null, s.jobName, it.label); return '<div class="result-box b-teal small"><p class="result-label">ถาด (' + formatNumber(tc) + '/ถาด ที่เคยใช้)</p><p class="result-value small">' + formatNumber(Math.floor(it.remainder / tc)) + ' + เศษ ' + formatNumber(it.remainder % tc) + '</p></div>'; })() : '')) +
           '</div>';
       } else if (it.mode === 'rmr') {
         const boxList = (it.boxBreakdown && it.boxBreakdown.length)
@@ -7073,6 +7088,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
           else if (it.mode === 'oldbalance') g += k('ยอดเก่า', it.oldBalance) + k('ยอดที่ต้องจ่ายเพิ่ม', it.netToPay) + k('ลังเต็ม (' + fn(it.boxCapacity) + '/ลัง)', it.fullBoxes) + k('เศษหลังตั้งลัง', it.remainder);
           else g += k('ลังเต็ม (' + fn(it.boxCapacity) + '/ลัง)', it.fullBoxes) + k('เศษ', it.remainder);
           if (it.trayCount != null) g += '<div class="k"><small>ถาด (' + fn(it.trayCapacity || it.rmrTrayCapacity) + '/ถาด)</small><b>' + fn(it.trayCount) + ' + เศษ ' + fn(it.finalRemainder) + '</b></div>';
+          else if (it.mode === 'oldbalance' && it.remainder > 0) { const tc = (window.__capTray && window.__capTray(r.section, r.job_name, it.label)) || 0; if (tc > 0) g += '<div class="k"><small>ถาด (' + fn(tc) + '/ถาด ที่เคยใช้)</small><b>' + fn(Math.floor(it.remainder / tc)) + ' + เศษ ' + fn(it.remainder % tc) + '</b></div>'; }
           const bx = it.mode === 'rmr' && (it.boxes || []).length ? '<div class="m" style="margin-top:8px">กล่อง RMR (ห้ามแกะ)</div>' + it.boxes.map((p, j) => '<div class="m">กล่องที่ ' + (j + 1) + '-' + fn(p) + ' pcs</div>').join('') : '';
           return '<div class="it"><b>รายการที่ ' + (i + 1) + '-' + esc(it.label) + (it.mode === 'rmr' ? ' (RMR)' : it.mode === 'oldbalance' ? ' (ยอดเก่า)' : '') + '</b><div class="g">' + g + '</div>' + bx + '</div>';
         }).join('');
@@ -15634,6 +15650,22 @@ html body .ux-qa-grid .jn-qa .ux-qa-ic svg{display:block!important;width:26px;he
 /* โลโก้: ตัดแสงเรืองรุ้ง */
 html body .header-logo::after{display:none!important}
 html body .header-logo.jy-on{box-shadow:none!important}
+</style>
+<style id="jk-pgfx">
+@media (prefers-reduced-motion:no-preference){
+.jk-pg-r{animation:jkPgR .38s cubic-bezier(.2,.8,.2,1) both}
+.jk-pg-l{animation:jkPgL .38s cubic-bezier(.2,.8,.2,1) both}
+.jk-pg-r > *,.jk-pg-l > *{animation:jkPgFade .5s ease both}
+.jk-pg-r > *:nth-child(2),.jk-pg-l > *:nth-child(2){animation-delay:.05s}
+.jk-pg-r > *:nth-child(3),.jk-pg-l > *:nth-child(3){animation-delay:.1s}
+.jk-pg-r > *:nth-child(n+4),.jk-pg-l > *:nth-child(n+4){animation-delay:.14s}
+.jk-pg-hd #header-title,.jk-pg-hd #header-subtitle{animation:jkPgHd .42s cubic-bezier(.2,.8,.2,1) both}
+.jk-pg-hd #header-subtitle{animation-delay:.05s}
+@keyframes jkPgR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes jkPgL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes jkPgFade{from{opacity:0}to{opacity:1}}
+@keyframes jkPgHd{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+}
 </style>
 <style id="jk-floor">
 /* ===== ธีม "พื้นโกดัง" (แบบ B) · เลเยอร์ท้ายสุด ไม่ลบของเดิม =====
