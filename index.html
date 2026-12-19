@@ -15747,6 +15747,26 @@ html body .header-logo.jy-on{box-shadow:none!important}
 [data-theme=floor] #sb-ov .tdc,[data-theme=floor] #sb-ov .bill{box-shadow:var(--lux-sh2)!important;border-color:var(--lux-line)!important}
 [data-theme=floor] #sb-ov .chip{box-shadow:var(--lux-sh1)}
 </style>
+<style id="jk-nav5">
+/* เมนูล่าง 5 ช่อง: บิล · ติดตาม · [คลัง 3D] · รับเข้า · เมนู  (คิดเลข/รายงาน ย้ายไปอยู่ใน "เมนู") */
+@media (max-width:1023px){
+  [data-theme=floor] #mobile-nav-calc-btn,[data-theme=floor] .mobile-nav > .mobile-nav-btn[data-page="perf"]{display:none!important}
+  [data-theme=floor] .mobile-nav > .mobile-nav-btn[data-page="entry"]{order:1}
+  [data-theme=floor] #mobile-nav-track{order:2}
+  [data-theme=floor] .mobile-nav > .mobile-nav-btn[data-page="a1"]{order:3}
+  [data-theme=floor] .mobile-nav > .mobile-nav-btn[data-page="receive"]{order:4}
+  [data-theme=floor] #mobile-nav-more-btn{order:5}
+  [data-theme=floor] .mobile-nav{justify-content:space-evenly!important}
+  [data-theme=floor] .mobile-nav > .mobile-nav-btn:not(.jk-hero){flex:1 1 0;max-width:76px}
+  [data-theme=floor] .mobile-nav-btn:not(.jk-hero) .mobile-nav-icon svg{width:22px;height:22px}
+  [data-theme=floor] .mobile-nav-btn:not(.jk-hero) .mobile-nav-label{font-size:12px;font-weight:600;letter-spacing:0}
+  [data-theme=floor] .mobile-nav-btn.jk-hero.active .mobile-nav-icon{background:#DCE6FA!important;box-shadow:none!important}
+}
+/* กระดานสถานะ: ตัวกรองกะทัดรัด ไม่กินจอ */
+[data-theme=floor] #sb-ov .chip{min-height:36px;padding-top:6px;padding-bottom:6px;font-size:13.5px}
+[data-theme=floor] #sb-ov .secbar,[data-theme=floor] #sb-ov .vtog{margin-top:8px;margin-bottom:8px}
+[data-theme=floor] #sb-ov .vtog button{min-height:40px}
+</style>
 <style id="jk-ready">
 #sb-dt .rdc{text-align:center;padding-top:22px;display:block!important}
 #sb-dt .rdc-ic{width:64px;height:64px;margin:0 auto 10px}
