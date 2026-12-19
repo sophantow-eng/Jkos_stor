@@ -15718,10 +15718,15 @@ html body .header-logo.jy-on{box-shadow:none!important}
   [data-theme=floor] .today-badge{height:44px;padding:0 12px;border-color:transparent;background:#fff;box-shadow:var(--lux-sh1)}
   [data-theme=floor] .theme-toggle-btn{background:#fff;border-color:transparent;box-shadow:var(--lux-sh1)}
 }
-/* ช่องกรอก: เส้นทึบบาง พื้นขาว โฟกัสมีวงแสงนุ่ม */
-[data-theme=floor] .input,[data-theme=floor] .select,[data-theme=floor] textarea.input{border:1px solid var(--lux-line)!important;background-color:#fff!important;box-shadow:var(--lux-sh1)!important;transition:border-color .15s,box-shadow .2s}
-[data-theme=floor] .input:focus,[data-theme=floor] .select:focus,[data-theme=floor] textarea.input:focus{border-color:var(--brand-600)!important;box-shadow:0 0 0 4px rgba(31,59,122,.14)!important;outline:none}
-[data-theme=floor] .input.jk-prefill{background:#F4F7FD!important;border-color:rgba(31,59,122,.22)!important}
+/* ช่องกรอก: ต้องเห็นชัดทันที เส้นขอบเข้ม พื้นฟ้าอ่อนต่างจากการ์ด ตัวที่พิมพ์ใหญ่และหนา */
+[data-theme=floor] .input,[data-theme=floor] .select,[data-theme=floor] textarea.input,[data-theme=floor] #sb-dt input:not([type=checkbox]):not([type=radio]):not([type=file]),[data-theme=floor] #sb-dt select,[data-theme=floor] #sb-dt textarea{border:1.5px solid #9DADC9!important;background-color:#F5F8FD!important;box-shadow:inset 0 1px 2px rgba(20,27,43,.06)!important;color:#0F1626!important;font-size:17px!important;font-weight:600;min-height:52px;border-radius:12px!important;transition:border-color .15s,box-shadow .2s,background-color .15s}
+[data-theme=floor] .input::placeholder,[data-theme=floor] #sb-dt input::placeholder,[data-theme=floor] textarea::placeholder{color:#8C97AD!important;font-weight:400;opacity:1}
+[data-theme=floor] .input:hover,[data-theme=floor] .select:hover{border-color:#6F84AE!important}
+[data-theme=floor] .input:focus,[data-theme=floor] .select:focus,[data-theme=floor] textarea.input:focus,[data-theme=floor] #sb-dt input:focus,[data-theme=floor] #sb-dt select:focus,[data-theme=floor] #sb-dt textarea:focus{border-color:var(--brand-600)!important;border-width:2px!important;background-color:#fff!important;box-shadow:0 0 0 4px rgba(31,59,122,.18)!important;outline:none}
+[data-theme=floor] .input.jk-prefill{background:#EAF0FB!important;border-color:#7E97C8!important}
+[data-theme=floor] .field-label,[data-theme=floor] #sb-dt label > span:first-child,[data-theme=floor] #sb-dt .lab{font-size:15px!important;font-weight:700!important;color:#141B2B!important;letter-spacing:0}
+[data-theme=floor] #sb-dt label.m{font-size:15px!important;font-weight:700!important;color:#141B2B!important;margin-top:14px}
+[data-theme=floor] .field-hint,[data-theme=floor] .help-text{font-size:13px;color:#4D5870}
 /* การ์ด: เงาเป็นชั้นแทนเส้นหนา */
 [data-theme=floor] .card,[data-theme=floor] .ux-qa,[data-theme=floor] .stat-card,[data-theme=floor] .bento-card,[data-theme=floor] .item-row{border-color:var(--lux-line)!important;box-shadow:var(--lux-sh2)!important}
 [data-theme=floor] .ux-qa.primary{box-shadow:0 14px 30px -14px rgba(31,59,122,.55)!important}
