@@ -15704,6 +15704,49 @@ html body .ux-qa-grid .jn-qa .ux-qa-ic svg{display:block!important;width:26px;he
 html body .header-logo::after{display:none!important}
 html body .header-logo.jy-on{box-shadow:none!important}
 </style>
+<style id="jk-lux">
+/* ===== ชั้นเก็บงานละเอียด (ธีมพื้นโกดัง): เงาเบาเป็นชั้น เส้นบาง ตัวเลขตรงคอลัมน์ กดแล้วมีน้ำหนัก ===== */
+[data-theme=floor]{--lux-sh1:0 1px 2px rgba(20,27,43,.05),0 1px 1px rgba(20,27,43,.03);--lux-sh2:0 1px 2px rgba(20,27,43,.04),0 10px 28px -14px rgba(20,27,43,.18);--lux-line:rgba(20,27,43,.08);--lux-ease:cubic-bezier(.2,.8,.2,1)}
+[data-theme=floor] body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* หัวหน้า: ชื่อหน้าบรรทัดเดียว คำอธิบายบรรทัดเดียว */
+[data-theme=floor] #header-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em;line-height:1.15}
+[data-theme=floor] #header-subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+@media (max-width:640px){
+  [data-theme=floor] #header-title{font-size:23px}
+  [data-theme=floor] #header-subtitle{font-size:12.5px;margin-top:2px}
+  [data-theme=floor] .header-actions{gap:8px}
+  [data-theme=floor] .today-badge{height:44px;padding:0 12px;border-color:transparent;background:#fff;box-shadow:var(--lux-sh1)}
+  [data-theme=floor] .theme-toggle-btn{background:#fff;border-color:transparent;box-shadow:var(--lux-sh1)}
+}
+/* ช่องกรอก: เส้นทึบบาง พื้นขาว โฟกัสมีวงแสงนุ่ม */
+[data-theme=floor] .input,[data-theme=floor] .select,[data-theme=floor] textarea.input{border:1px solid var(--lux-line)!important;background-color:#fff!important;box-shadow:var(--lux-sh1)!important;transition:border-color .15s,box-shadow .2s}
+[data-theme=floor] .input:focus,[data-theme=floor] .select:focus,[data-theme=floor] textarea.input:focus{border-color:var(--brand-600)!important;box-shadow:0 0 0 4px rgba(31,59,122,.14)!important;outline:none}
+[data-theme=floor] .input.jk-prefill{background:#F4F7FD!important;border-color:rgba(31,59,122,.22)!important}
+/* การ์ด: เงาเป็นชั้นแทนเส้นหนา */
+[data-theme=floor] .card,[data-theme=floor] .ux-qa,[data-theme=floor] .stat-card,[data-theme=floor] .bento-card,[data-theme=floor] .item-row{border-color:var(--lux-line)!important;box-shadow:var(--lux-sh2)!important}
+[data-theme=floor] .ux-qa.primary{box-shadow:0 14px 30px -14px rgba(31,59,122,.55)!important}
+/* แถบเมนูล่าง: กระจกฝ้าลอย ปุ่มกลางเรียบ ไม่เรืองส้ม */
+@media (max-width:1023px){
+  [data-theme=floor] .mobile-nav{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 1px 0 rgba(20,27,43,.04),0 18px 40px -18px rgba(20,27,43,.35)!important}
+  [data-theme=floor] .mobile-nav-btn.jk-hero .mobile-nav-icon{background:none!important;box-shadow:none!important;filter:none!important}
+  [data-theme=floor] .mobile-nav-btn.jk-hero img{box-shadow:0 0 0 1px rgba(20,27,43,.08),0 8px 18px -8px rgba(20,27,43,.45)!important;filter:none!important}
+  [data-theme=floor] .mobile-nav-btn{transition:color .2s var(--lux-ease)}
+  [data-theme=floor] .mobile-nav-btn .mobile-nav-icon{transition:transform .25s var(--lux-ease),background-color .25s}
+  [data-theme=floor] .mobile-nav-btn.active .mobile-nav-icon{transform:translateY(-1px)}
+}
+/* กดแล้วยุบนิดหนึ่ง ทุกปุ่ม/การ์ดที่แตะได้ */
+@media (prefers-reduced-motion:no-preference){
+  [data-theme=floor] button,[data-theme=floor] .ux-qa,[data-theme=floor] .chip,[data-theme=floor] .nav-btn,[data-theme=floor] #sb-ov .tdb{transition:transform .14s var(--lux-ease),background-color .2s,box-shadow .2s,color .2s}
+  [data-theme=floor] button:active:not(:disabled),[data-theme=floor] .ux-qa:active,[data-theme=floor] .chip:active,[data-theme=floor] #sb-ov .tdb:active{transform:scale(.97)}
+}
+/* แจ้งเตือน: แคปซูลเข้มลอย */
+[data-theme=floor] .toast{background:#141B2B!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 18px 40px -16px rgba(20,27,43,.6)!important;padding:12px 18px!important;font-weight:600}
+[data-theme=floor] .toast.success::before,[data-theme=floor] .toast.error::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;vertical-align:middle;background:#34D399}
+[data-theme=floor] .toast.error::before{background:#F87171}
+/* กระดานสถานะ: การ์ดงานเงาเบา ตัวกรองเล็กลง */
+[data-theme=floor] #sb-ov .tdc,[data-theme=floor] #sb-ov .bill{box-shadow:var(--lux-sh2)!important;border-color:var(--lux-line)!important}
+[data-theme=floor] #sb-ov .chip{box-shadow:var(--lux-sh1)}
+</style>
 <style id="jk-ready">
 #sb-dt .rdc{text-align:center;padding-top:22px;display:block!important}
 #sb-dt .rdc-ic{width:64px;height:64px;margin:0 auto 10px}
