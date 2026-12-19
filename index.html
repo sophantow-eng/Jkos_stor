@@ -4218,6 +4218,8 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
         const order = ['dashboard', 'entry', 'stock', 'receive', 'requisition', 'perf', 'export', 'calculator', 'calcws', 'barcode', 'wallpaper', 'a1', 'guide', 'settings'];
         const dir = order.indexOf(page) >= order.indexOf(pgPrev) ? 'r' : 'l';
         el.classList.remove('jk-pg-r', 'jk-pg-l'); void el.offsetWidth; el.classList.add('jk-pg-' + dir);
+        let wp = document.getElementById('jk-wipe'); if (!wp) { wp = document.createElement('div'); wp.id = 'jk-wipe'; wp.setAttribute('aria-hidden', 'true'); document.body.appendChild(wp); }
+        wp.className = ''; void wp.offsetWidth; wp.className = dir; clearTimeout(wp._t); wp._t = setTimeout(() => { wp.className = ''; }, 560);
         const hd = document.querySelector('.main-header'); if (hd) { hd.classList.remove('jk-pg-hd'); void hd.offsetWidth; hd.classList.add('jk-pg-hd'); }
         const done = () => { el.classList.remove('jk-pg-r', 'jk-pg-l'); if (hd) hd.classList.remove('jk-pg-hd'); };
         const onEnd = (ev) => { if (ev.target === el) { el.removeEventListener('animationend', onEnd); done(); } }; el.addEventListener('animationend', onEnd); setTimeout(done, 800);
@@ -8425,6 +8427,41 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
         dt.classList.add('on'); dt.scrollTop = 0; ppUpdate();
       });
     }
+    // ===== ยืนยันก่อนกด "จัดเสร็จรอส่ง" =====
+    function askReady(r) {
+      return new Promise((res) => {
+        if (ppS) { const f = ppS.res; ppS = null; f(null); }
+        ppS = { res, date: '', reason: '' };
+        skin();
+        const its = (r.detail && Array.isArray(r.detail.items)) ? r.detail.items : [];
+        const itH = its.slice(0, 6).map((it) => '<li><span>' + esc(it.label || '-') + '</span><b>' + Number(it.totalPcs || 0).toLocaleString('th-TH') + '</b></li>').join('') + (its.length > 6 ? '<li><span>อีก ' + (its.length - 6) + ' รายการ</span><b></b></li>' : '');
+        dt.innerHTML = '<div class="w rdc"><div class="rdc-ic" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>' +
+          '<h3>ยืนยันว่าจัดเสร็จแล้ว?</h3><p class="rdc-sub">บิลนี้จะย้ายไปอยู่กลุ่ม <b>จัดเสร็จรอส่ง</b> ของวันนี้</p>' +
+          '<div class="rdc-bill"><b>' + esc(r.job_name || '') + '</b><span>บิล ' + esc(r.bill_number || '') + ' · MO ' + esc(r.mo_number || '') + '</span>' +
+          (r.total_qty ? '<span>ยอด <b>' + Number(r.total_qty).toLocaleString('th-TH') + '</b> ' + esc(unitOf(r)) + (its.length ? ' · ' + its.length + ' รายการ' : '') + '</span>' : '') +
+          (itH ? '<ul>' + itH + '</ul>' : '') + '</div>' +
+          '<button type="button" class="cta rdc-ok" data-rd="ok"><i class=ji-circle-check aria-hidden=true></i> ยืนยัน จัดเสร็จแล้ว</button>' +
+          '<button type="button" class="pp-cancel" data-x="1">ยังไม่เสร็จ</button></div>';
+        dt.classList.add('on'); dt.scrollTop = 0;
+        const ok = dt.querySelector('[data-rd=ok]'); if (ok) setTimeout(() => { try { ok.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      });
+    }
+    // หลังยืนยัน: เปิดกลุ่ม "เสร็จแล้ว" เลื่อนไปที่การ์ด แล้วไฮไลต์ให้เห็น
+    function jumpDone(id) {
+      const r = rowOf(id);
+      if (tdMode) tdDoneOpen = true;
+      if (open && view === 'list') render();
+      const today = todayDateStr(), n = rows.filter((x) => (x.status === 'ready' || x.status === 'packed') && String(x.updated_at || '').slice(0, 10) >= today.slice(0, 10) || ((x.status === 'ready' || x.status === 'packed') && x.work_date === today)).length;
+      showToast('จัดเสร็จแล้ว: ' + ((r && r.job_name) || '') + ' · วันนี้เสร็จ ' + n + ' บิล', 'success');
+      setTimeout(() => {
+        let t = null; try { t = ov.querySelector('article [data-id="' + CSS.escape(id) + '"]'); } catch (e) {}
+        const a = t && t.closest('article'); if (!a) return;
+        const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        a.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
+        a.classList.remove('jk-flash'); void a.offsetWidth; a.classList.add('jk-flash');
+        setTimeout(() => a.classList.remove('jk-flash'), 2600);
+      }, 60);
+    }
     function ppUpdate() {
       if (!ppS) return;
       dt.querySelectorAll('[data-ppd]').forEach((b) => { const on = b.dataset.ppd === ppS.date; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -8441,6 +8478,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       if (d) { ppS.date = d.dataset.ppd; ppUpdate(); }
       else if (rs) { const i = Number(rs.dataset.ppr), ta = dt.querySelector('#pp-reason'); ppS.reason = i === PP_REASONS.length - 1 ? '' : PP_REASONS[i]; if (ta) { ta.value = ppS.reason; if (i === PP_REASONS.length - 1) ta.focus(); } ppUpdate(); }
       else if (ok && !ok.disabled) ppClose({ date: ppS.date, reason: ppS.reason.trim() });
+      else if (e.target.closest('[data-rd=ok]')) ppClose(true);
     });
     dt.addEventListener('input', (e) => {
       if (!ppS || !e.target) return;
@@ -8459,6 +8497,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       if (status !== 'pending' && !mySec) { const v = await askSection(); if (!v) return; }
       let ppDate = '';
       if (status === 'postponed') { const pp = await askPostpone(r0); if (!pp) return; ppDate = pp.date; reason = '\u27e6' + pp.date + '\u27e7 ' + pp.reason; }
+      if (status === 'ready' && r0 && r0.status !== 'ready') { const okR = await askReady(r0); if (!okR) return; }
       const row = rowOf(id), snap = row ? Object.assign({}, row) : null;
       const stamp = status !== 'pending' ? mySec : '';
       const coStamp = (status !== 'pending' && myCo && !(row && coOf(row))) ? myCo : '';
@@ -8466,6 +8505,7 @@ html.jk-ios #sb-ov .seg button:active,html.jk-ios #sb-ov .chip:active,html.jk-io
       let r = await sb.from('bill_status').update(Object.assign(withSec({ status, reason }, id, stamp), coStamp ? { company: coStamp } : {})).eq('bill_id', id);
       if (r.error && stamp && secOK !== false && secMissing(r.error)) { secOK = false; secMap[id] = stamp; saveSecMap(); r = await sb.from('bill_status').update({ status, reason }).eq('bill_id', id); }
       if (r.error) { if (row && snap) { Object.assign(row, snap); if (open && view === 'list') render(); } showToast(/change limit/i.test(r.error.message || '') ? 'สลับสถานะบิลนี้ครบ 5 ครั้งแล้ว ให้แอดมินช่วยแก้' : 'บันทึกไม่สำเร็จ: ' + r.error.message, 'error'); }
+      else if (status === 'ready' && snap && snap.status !== 'ready') jumpDone(id);
       else if (status === 'postponed') showToast('เลื่อนไปจัดวัน ' + ppFmt(ppDate) + ' แล้ว', 'success');
     }
     async function setUnit(id) {
@@ -15651,18 +15691,50 @@ html body .ux-qa-grid .jn-qa .ux-qa-ic svg{display:block!important;width:26px;he
 html body .header-logo::after{display:none!important}
 html body .header-logo.jy-on{box-shadow:none!important}
 </style>
+<style id="jk-ready">
+#sb-dt .rdc{text-align:center;padding-top:22px;display:block!important}
+#sb-dt .rdc-ic{width:64px;height:64px;margin:0 auto 10px}
+#sb-dt .rdc-ic svg{width:100%;height:100%;fill:none;stroke:#0e7490;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#sb-dt .rdc-ic circle{fill:#E0F2F4;stroke:#9BD3DB;stroke-width:2}
+#sb-dt .rdc-ic path{stroke-dasharray:40;stroke-dashoffset:40;animation:rdcTick .5s .15s cubic-bezier(.6,0,.2,1) forwards}
+#sb-dt .rdc h3{margin:0 0 4px;font-size:21px;font-weight:700;color:var(--sb-ink,#141B2B)}
+#sb-dt .rdc-sub{margin:0 0 14px;font-size:14px;color:var(--sb-mut,#4D5870)}
+#sb-dt .rdc-bill{text-align:left;border:1px solid var(--sb-line,#D4DCEA);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:grid;gap:3px;background:var(--sb-card,#fff)}
+#sb-dt .rdc-bill > b{font-size:17px}
+#sb-dt .rdc-bill > span{font-size:13px;color:var(--sb-mut,#4D5870)}
+#sb-dt .rdc-bill ul{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px dashed var(--sb-line,#D4DCEA);display:grid;gap:4px}
+#sb-dt .rdc-bill li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+#sb-dt .rdc-ok{width:100%;flex:none!important;height:56px!important;min-height:0!important;max-height:56px;padding:0 16px!important;margin:0 0 8px!important;font-size:17px;background:#0e7490!important;border-color:#0e7490!important;color:#fff!important;display:flex;align-items:center;justify-content:center;gap:8px}
+#sb-dt .rdc-ok i{background:#fff}
+@keyframes rdcTick{to{stroke-dashoffset:0}}
+#sb-ov article.jk-flash{animation:jkFlash 2.4s ease-out;position:relative;z-index:1}
+@keyframes jkFlash{0%{box-shadow:0 0 0 0 rgba(14,116,144,0);transform:scale(.97)}12%{box-shadow:0 0 0 5px rgba(14,116,144,.55);transform:scale(1.015)}25%{transform:none}70%{box-shadow:0 0 0 5px rgba(14,116,144,.35)}100%{box-shadow:0 0 0 0 rgba(14,116,144,0)}}
+#jk-wipe{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#jk-wipe.r,#jk-wipe.l{display:block}
+#jk-wipe.r{background:linear-gradient(90deg,var(--bg,#EEF2F8) 0 92%,var(--brand-600,#1F3B7A) 92% 100%);animation:jkWipeR .48s cubic-bezier(.7,0,.2,1) forwards}
+#jk-wipe.l{background:linear-gradient(270deg,var(--bg,#EEF2F8) 0 92%,var(--brand-600,#1F3B7A) 92% 100%);animation:jkWipeL .48s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes jkWipeR{from{transform:translateX(0)}to{transform:translateX(110%)}}
+@keyframes jkWipeL{from{transform:translateX(0)}to{transform:translateX(-110%)}}
+@media (prefers-reduced-motion:no-preference){
+#sb-ov.on{animation:sbIn .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes sbIn{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+#sb-dt.on > .w.rdc,#sb-dt.on > .w.pp{animation:dtIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes dtIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){#jk-wipe{display:none!important}#sb-dt .rdc-ic path{animation:none;stroke-dashoffset:0}#sb-ov article.jk-flash{animation:none;outline:3px solid #0e7490}}
+</style>
 <style id="jk-pgfx">
 @media (prefers-reduced-motion:no-preference){
-.jk-pg-r{animation:jkPgR .38s cubic-bezier(.2,.8,.2,1) both}
-.jk-pg-l{animation:jkPgL .38s cubic-bezier(.2,.8,.2,1) both}
+.jk-pg-r{animation:jkPgR .5s cubic-bezier(.2,.8,.2,1) both}
+.jk-pg-l{animation:jkPgL .5s cubic-bezier(.2,.8,.2,1) both}
 .jk-pg-r > *,.jk-pg-l > *{animation:jkPgFade .5s ease both}
 .jk-pg-r > *:nth-child(2),.jk-pg-l > *:nth-child(2){animation-delay:.05s}
 .jk-pg-r > *:nth-child(3),.jk-pg-l > *:nth-child(3){animation-delay:.1s}
 .jk-pg-r > *:nth-child(n+4),.jk-pg-l > *:nth-child(n+4){animation-delay:.14s}
 .jk-pg-hd #header-title,.jk-pg-hd #header-subtitle{animation:jkPgHd .42s cubic-bezier(.2,.8,.2,1) both}
 .jk-pg-hd #header-subtitle{animation-delay:.05s}
-@keyframes jkPgR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
-@keyframes jkPgL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes jkPgR{from{opacity:0;transform:translateX(64px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes jkPgL{from{opacity:0;transform:translateX(-64px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes jkPgFade{from{opacity:0}to{opacity:1}}
 @keyframes jkPgHd{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 }
