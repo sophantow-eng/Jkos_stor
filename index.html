@@ -4189,7 +4189,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
   // Pages tucked into the mobile "more" sheet instead of the main 5-tab bar
   const MOBILE_MORE_PAGES = ['wallpaper', 'receive', 'a1', 'perf', 'requisition', 'export', 'calculator', 'calcws', 'guide'];
 
-  function switchPage(page) {
+  function switchPage(page, inVT) {
     if (!PAGE_TITLES[page]) page = 'dashboard'; // old/removed page names (bookmarks, stale links) fall back to home
     const pgPrev = document.documentElement.getAttribute('data-current-page');
     ['dashboard', 'wallpaper', 'entry', 'stock', 'a1', 'requisition', 'export', 'calculator', 'calcws', 'guide', 'settings', 'barcode', 'receive', 'perf'].forEach((p) => { $('page-' + p).hidden = p !== page; });
@@ -4214,21 +4214,34 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     // เปลี่ยนหน้าแบบเลื่อน+จาง: ไปเมนูถัดไปเลื่อนมาจากขวา ย้อนกลับเลื่อนมาจากซ้าย (ไม่เล่นถ้าเครื่องตั้งลดการเคลื่อนไหว)
     try {
       const el = $('page-' + page);
-      if (el && pgPrev && pgPrev !== page && page !== 'a1' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (!inVT && el && pgPrev && pgPrev !== page && page !== 'a1' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         const order = ['dashboard', 'entry', 'stock', 'receive', 'requisition', 'perf', 'export', 'calculator', 'calcws', 'barcode', 'wallpaper', 'a1', 'guide', 'settings'];
         const dir = order.indexOf(page) >= order.indexOf(pgPrev) ? 'r' : 'l';
         el.classList.remove('jk-pg-r', 'jk-pg-l'); void el.offsetWidth; el.classList.add('jk-pg-' + dir);
-        let wp = document.getElementById('jk-wipe'); if (!wp) { wp = document.createElement('div'); wp.id = 'jk-wipe'; wp.setAttribute('aria-hidden', 'true'); document.body.appendChild(wp); }
-        wp.className = ''; void wp.offsetWidth; wp.className = dir; clearTimeout(wp._t); wp._t = setTimeout(() => { wp.className = ''; }, 560);
         const hd = document.querySelector('.main-header'); if (hd) { hd.classList.remove('jk-pg-hd'); void hd.offsetWidth; hd.classList.add('jk-pg-hd'); }
         const done = () => { el.classList.remove('jk-pg-r', 'jk-pg-l'); if (hd) hd.classList.remove('jk-pg-hd'); };
         const onEnd = (ev) => { if (ev.target === el) { el.removeEventListener('animationend', onEnd); done(); } }; el.addEventListener('animationend', onEnd); setTimeout(done, 800);
       }
     } catch (e) {}
   }
-  document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchPage(b.dataset.page)));
-  document.querySelectorAll('.mobile-nav-btn[data-page]').forEach((b) => b.addEventListener('click', () => switchPage(b.dataset.page)));
-  document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => switchPage(b.dataset.goto)));
+  // เปลี่ยนหน้าจากการแตะเมนู: ใช้ View Transitions ของเบราว์เซอร์ (หน้าเก่าเลื่อนออก+จาง หน้าใหม่เลื่อนเข้า แถบเมนูนิ่ง)
+  // เบราว์เซอร์ที่ไม่รองรับ จะใช้แบบเลื่อน+จางเบาๆ ใน switchPage แทน
+  const PG_ORD = ['dashboard', 'entry', 'stock', 'receive', 'requisition', 'perf', 'export', 'calculator', 'calcws', 'barcode', 'wallpaper', 'a1', 'guide', 'settings'];
+  let navBusy = null;
+  function navTo(page) {
+    const cur = document.documentElement.getAttribute('data-current-page');
+    const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || rm || cur === page || page === 'a1' || cur === 'a1' || navBusy) { switchPage(page); return; }
+    const back = PG_ORD.indexOf(page) < PG_ORD.indexOf(cur);
+    document.documentElement.classList.toggle('jk-vt-back', back);
+    try {
+      navBusy = document.startViewTransition(() => switchPage(page, true));
+      navBusy.finished.finally(() => { navBusy = null; document.documentElement.classList.remove('jk-vt-back'); });
+    } catch (e) { navBusy = null; switchPage(page); }
+  }
+  document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => navTo(b.dataset.page)));
+  document.querySelectorAll('.mobile-nav-btn[data-page]').forEach((b) => b.addEventListener('click', () => navTo(b.dataset.page)));
+  document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => navTo(b.dataset.goto)));
 
   // Mobile "more" sheet: open/close + tapping an item navigates and closes it
   (function () {
@@ -4250,7 +4263,7 @@ html body .mobile-more-group[data-g=tool]{--g:var(--brand-600,#f97316)}
     moreBtn.addEventListener('click', () => { sheet.classList.contains('show') ? closeMoreSheet() : openMoreSheet(); });
     closeBtn && closeBtn.addEventListener('click', closeMoreSheet);
     backdrop.addEventListener('click', closeMoreSheet);
-    document.querySelectorAll('.mobile-more-item').forEach((b) => b.addEventListener('click', () => { switchPage(b.dataset.page); closeMoreSheet(); }));
+    document.querySelectorAll('.mobile-more-item').forEach((b) => b.addEventListener('click', () => { closeMoreSheet(); navTo(b.dataset.page); }));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('show')) closeMoreSheet(); });
   })();
 
@@ -15709,35 +15722,34 @@ html body .header-logo.jy-on{box-shadow:none!important}
 @keyframes rdcTick{to{stroke-dashoffset:0}}
 #sb-ov article.jk-flash{animation:jkFlash 2.4s ease-out;position:relative;z-index:1}
 @keyframes jkFlash{0%{box-shadow:0 0 0 0 rgba(14,116,144,0);transform:scale(.97)}12%{box-shadow:0 0 0 5px rgba(14,116,144,.55);transform:scale(1.015)}25%{transform:none}70%{box-shadow:0 0 0 5px rgba(14,116,144,.35)}100%{box-shadow:0 0 0 0 rgba(14,116,144,0)}}
-#jk-wipe{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
-#jk-wipe.r,#jk-wipe.l{display:block}
-#jk-wipe.r{background:linear-gradient(90deg,var(--bg,#EEF2F8) 0 92%,var(--brand-600,#1F3B7A) 92% 100%);animation:jkWipeR .48s cubic-bezier(.7,0,.2,1) forwards}
-#jk-wipe.l{background:linear-gradient(270deg,var(--bg,#EEF2F8) 0 92%,var(--brand-600,#1F3B7A) 92% 100%);animation:jkWipeL .48s cubic-bezier(.7,0,.2,1) forwards}
-@keyframes jkWipeR{from{transform:translateX(0)}to{transform:translateX(110%)}}
-@keyframes jkWipeL{from{transform:translateX(0)}to{transform:translateX(-110%)}}
 @media (prefers-reduced-motion:no-preference){
 #sb-ov.on{animation:sbIn .42s cubic-bezier(.2,.8,.2,1)}
 @keyframes sbIn{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
 #sb-dt.on > .w.rdc,#sb-dt.on > .w.pp{animation:dtIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes dtIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 }
-@media (prefers-reduced-motion:reduce){#jk-wipe{display:none!important}#sb-dt .rdc-ic path{animation:none;stroke-dashoffset:0}#sb-ov article.jk-flash{animation:none;outline:3px solid #0e7490}}
+@media (prefers-reduced-motion:reduce){@media (prefers-reduced-motion:reduce){#sb-dt .rdc-ic path{animation:none;stroke-dashoffset:0}#sb-ov article.jk-flash{animation:none;outline:3px solid #0e7490}}
 </style>
 <style id="jk-pgfx">
+::view-transition-group(root){animation-duration:.42s}
+::view-transition-old(root){animation:jkVtOut .3s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:jkVtIn .42s cubic-bezier(.16,1,.3,1) .04s both}
+html.jk-vt-back::view-transition-old(root){animation-name:jkVtOutB}
+html.jk-vt-back::view-transition-new(root){animation-name:jkVtInB}
+.mobile-nav{view-transition-name:jk-nav}
+.sidebar{view-transition-name:jk-side}
+::view-transition-old(jk-nav),::view-transition-new(jk-nav),::view-transition-old(jk-side),::view-transition-new(jk-side){animation:none}
+@keyframes jkVtOut{to{opacity:0;transform:translateX(-28px)}}
+@keyframes jkVtIn{from{opacity:0;transform:translateX(36px)}}
+@keyframes jkVtOutB{to{opacity:0;transform:translateX(28px)}}
+@keyframes jkVtInB{from{opacity:0;transform:translateX(-36px)}}
 @media (prefers-reduced-motion:no-preference){
-.jk-pg-r{animation:jkPgR .5s cubic-bezier(.2,.8,.2,1) both}
-.jk-pg-l{animation:jkPgL .5s cubic-bezier(.2,.8,.2,1) both}
-.jk-pg-r > *,.jk-pg-l > *{animation:jkPgFade .5s ease both}
-.jk-pg-r > *:nth-child(2),.jk-pg-l > *:nth-child(2){animation-delay:.05s}
-.jk-pg-r > *:nth-child(3),.jk-pg-l > *:nth-child(3){animation-delay:.1s}
-.jk-pg-r > *:nth-child(n+4),.jk-pg-l > *:nth-child(n+4){animation-delay:.14s}
-.jk-pg-hd #header-title,.jk-pg-hd #header-subtitle{animation:jkPgHd .42s cubic-bezier(.2,.8,.2,1) both}
-.jk-pg-hd #header-subtitle{animation-delay:.05s}
-@keyframes jkPgR{from{opacity:0;transform:translateX(64px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes jkPgL{from{opacity:0;transform:translateX(-64px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes jkPgFade{from{opacity:0}to{opacity:1}}
-@keyframes jkPgHd{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.jk-pg-r{animation:jkPgR .36s cubic-bezier(.16,1,.3,1) both}
+.jk-pg-l{animation:jkPgL .36s cubic-bezier(.16,1,.3,1) both}
+@keyframes jkPgR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes jkPgL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 }
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 <style id="jk-floor">
 /* ===== ธีม "พื้นโกดัง" (แบบ B) · เลเยอร์ท้ายสุด ไม่ลบของเดิม =====
